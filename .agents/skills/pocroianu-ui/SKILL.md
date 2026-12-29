@@ -1,0 +1,50 @@
+---
+name: pocroianu-ui
+description: >-
+  Build or upgrade calculators, financial planners, and interactive data tools using
+  @pocroianu/ui, Motion spring physics, shadcn-style compound primitives, Hallmark's
+  anti-slop Floor, Taste Skill art direction, and Stageshow interactive craft.
+---
+
+# @pocroianu/ui Implementation Skill
+
+Use this skill whenever building or migrating a calculator or web tool under `pocroianu` onto `@pocroianu/ui`.
+
+## 1. Install & Import
+
+```bash
+npm install github:pocroianu/ui
+```
+
+Import the design tokens and component stylesheet once in the app entry file (`src/main.tsx` or `src/main.jsx`), before any app-specific CSS:
+
+```tsx
+import "@pocroianu/ui/styles.css";
+```
+
+Wrap the root application in `<ThemeProvider storageKey="<app>-theme">`, which automatically provides `useTheme()`, `<ThemeToggle />`, and `<MotionConfig reducedMotion="user">`.
+
+## 2. Component Mapping for Calculators
+
+- **App chrome:** `AppShell`, `Header`, `Footer`, `ThemeToggle`
+- **Primary KPI readouts:** `MetricStrip`, `StatCard` (flat tile, never nested Card inside Card), `AnimatedNumber` (smooth spring ticker in `tabular-nums`)
+- **Controls:** `NumberSliderInput` (synced formatted input + progress range + preset chips), `SegmentedControl` (`layoutId` spring pill), `Switch`, `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent`
+- **Breakdowns:** `BreakdownBar` (interactive hover/focus scrub readout + legend), `BreakdownList`, `BreakdownRow` (`normal` | `subtotal` | `total`)
+- **Surfaces & overlays:** `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`), `Button` (`primary` | `secondary` | `outline` | `ghost` | `destructive`), `Badge`, `Separator`, `Tooltip`, `Dialog`, `EmptyState`, `CodeBlock`
+- **Formatting:** `formatCurrency`, `formatNumber`, `formatPercent`, `cn`
+
+## 3. Non-Negotiable Craft Floor (Hallmark + Taste Skill + Stageshow)
+
+1. **Token-driven styling only:** Reference `--pui-*` CSS custom properties (`--pui-bg`, `--pui-paper`, `--pui-ink`, `--pui-muted`, `--pui-line`, `--pui-accent`, `--pui-positive`, `--pui-warning`, `--pui-destructive`, `--pui-series-0..4`) instead of hard-coded hex colors.
+2. **Motion discipline:** Never use `transition: all`. Never animate `width`, `height`, `top`, or `left`. Use `transform` and `opacity` or `motion/react` springs (`AnimatedNumber`, `layoutId`, `AnimatePresence`). Always respect `prefers-reduced-motion`.
+3. **Typography & copy discipline:**
+   - Sentence case headings (`--pui-font-display` or crisp tight-tracked display type); **no eyebrows**, **no tracked ALL-CAPS labels**, **no middle-dot-joined metadata strings**, **no arrows glued to link text**, **no emojis as icons**, **no purple-to-blue gradients**.
+   - Every financial figure uses `.pui-nums` (`font-variant-numeric: tabular-nums`).
+4. **Layout hygiene:**
+   - `overflow-x: clip` on `html` and `body` (never `100vw`).
+   - No card nested inside a card (`StatCard` is flat by design).
+   - Keep controls adjacent to the results they change so every drag or toggle gives immediate visual payoff.
+   - Instant `:focus-visible` outlines on every interactive element.
+5. **Preserve domain accuracy & security:**
+   - Never alter validated tax/pension/salary formulas or weaken existing test suites.
+   - Keep `npm audit` free of newly introduced vulnerabilities and preserve GitHub Pages `base` paths.

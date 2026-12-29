@@ -35,6 +35,14 @@ import {
 - **Actions & Overlays:** `Button` (`primary`, `secondary`, `outline`, `ghost`, `destructive`), `Badge` (`subtle`, `solid`, `outline`), `Tooltip`, `Dialog`, `CodeBlock`
 - **Formatting Utilities:** `formatCurrency`, `formatNumber`, `formatPercent`, `cn`
 
+## Design References & Agent Skills
+
+Saved design references, upstream skill guides, and tool documentation live in this repository:
+
+- **[docs/references.md](docs/references.md)** — Overview of the five upstream references (`taste-skill`, `shadcn/ui`, `hallmark`, `motion`, `stageshow`).
+- **[.agents/skills/pocroianu-ui/SKILL.md](.agents/skills/pocroianu-ui/SKILL.md)** — Unified guide for adopting `@pocroianu/ui` across calculators and data tools.
+- **[.agents/skills/hallmark/SKILL.md](.agents/skills/hallmark/SKILL.md)**, **[.agents/skills/taste-skill/SKILL.md](.agents/skills/taste-skill/SKILL.md)**, **[.agents/skills/stageshow/SKILL.md](.agents/skills/stageshow/SKILL.md)** — Saved upstream Markdown skills with preserved `LICENSE`/`NOTICE.md` files.
+
 ## Development
 
 ```bash
