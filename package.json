@@ -1,9 +1,9 @@
 {
   "name": "@pocroianu/ui",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "license": "MIT",
-  "description": "Calculator components for React and Preact, design tokens and localized number utilities",
+  "description": "Calculator components for React and Preact, financial charts, design tokens and framework-free utilities",
   "repository": "github:pocroianu/ui",
   "homepage": "https://pocroianu.net/ui/",
   "files": [
@@ -24,6 +24,18 @@
     "./format": {
       "types": "./dist/utils/format.d.ts",
       "import": "./dist/utils/format.js"
+    },
+    "./chart": {
+      "types": "./dist/utils/chart.d.ts",
+      "import": "./dist/utils/chart.js"
+    },
+    "./compare": {
+      "types": "./dist/utils/compare.d.ts",
+      "import": "./dist/utils/compare.js"
+    },
+    "./dom": {
+      "types": "./dist/dom/index.d.ts",
+      "import": "./dist/dom/index.js"
     },
     "./tokens.css": "./dist/tokens.css"
   },

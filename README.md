@@ -1,6 +1,6 @@
 # @pocroianu/ui
 
-Shared calculator components for React and Preact. The same TypeScript sources power both entry points.
+Shared calculator components for React and Preact, including financial charts, scenario comparisons, tables and form controls. The same TypeScript sources power both entry points. Plain HTML pages can use the stylesheet with framework-free helpers.
 
 **Live Playground:** [https://pocroianu.net/ui/](https://pocroianu.net/ui/)
 
@@ -52,17 +52,77 @@ Keep the baseline and current value in the same units. Pass null to clear a pin.
 
 For plain HTML or other frameworks, import `@pocroianu/ui/tokens.css` for colors, typography and theme variables without the component layout rules. Import `parseNumber`, `formatNumber`, `formatCurrency` and `formatPercent` from `@pocroianu/ui/format` without loading a UI runtime.
 
+### Entry points
+
+| Import | Contents | UI runtime |
+|---|---|---|
+| `@pocroianu/ui` | All components and utilities | React |
+| `@pocroianu/ui/preact` | The same components | Preact |
+| `@pocroianu/ui/dom` | Behavior for the shared markup | None |
+| `@pocroianu/ui/chart` | Axis ticks, scales and SVG paths | None |
+| `@pocroianu/ui/compare` | Differences, signed formatting and tone | None |
+| `@pocroianu/ui/format` | Number parsing and formatting | None |
+| `@pocroianu/ui/styles.css` | Tokens and component styles | None |
+| `@pocroianu/ui/tokens.css` | Tokens only | None |
+
+### Plain HTML
+
+Write the same class names as the components and bind the behavior you need. Each binding returns `dispose()`.
+
+```js
+import "@pocroianu/ui/styles.css";
+import { bindTheme, bindTabs, bindBreakdown, setMeter } from "@pocroianu/ui/dom";
+
+bindTheme(document.querySelector(".pui-root"), { storageKey: "my-app-theme" });
+const tabs = bindTabs(document.querySelector("[role=tablist]"), (tabId) => render(tabId));
+setMeter(document.querySelector(".pui-meter"), 41.5);
+```
+
+- `bindTheme(root, { storageKey })` drives `role="radio"` buttons with `data-mode="light"`, `"dark"` or `"system"`.
+- `bindTabs(tablist, onChange)` moves focus with the arrow keys and shows the panel named by `aria-controls`. `select(tabId)` updates it without notifying.
+- `bindSegments(group, onChange)` tracks native radio inputs in a `.pui-segments` group.
+- `bindTooltip(trigger, tip)` shows help on hover and focus and hides it on Escape.
+- `bindBreakdown(chart).update({ total, items })` fills a `.pui-chart` breakdown. You supply the formatted text and segment weights.
+- `setMeter(meter, percent)` positions a `.pui-meter` fill.
+- `.pui-columns` lays out a strip of columns with gridlines.
+
+[EU Salaries](https://github.com/pocroianu/eu-salaries-gross-to-net) and [Wattmeter](https://github.com/pocroianu/wattmeter) use this entry with calculations written in Blood.
+
 NumberSliderInput accepts showBounds and invalidMessage. The parser favors valid grouping for the selected locale. In Romanian, 1.234 means 1234 and 12.5 means 12.5. Malformed input returns null. Enter or blur commits a valid value. Escape restores the previous amount.
+
+## Charts, tables and forms
+
+```tsx
+<LineChart
+  label="Savings balance by year"
+  labels={["2024", "2025", "2026"]}
+  series={[
+    { label: "Balance", values: [6200, 12700, null], area: true },
+    { label: "Paid in", values: [6000, 12000, 18000], dashed: true },
+  ]}
+  reference={{ label: "Goal", value: 20000 }}
+  format={formatCurrency}
+/>
+```
+
+- Charts are SVG and follow the theme tokens. They read the active period on hover, tap or arrow keys, and list the exact values in a table below. Null leaves a gap unless `spanGaps` is set.
+- Use at most five series. Their colors stay distinct in both themes for common color vision deficiencies. `BarChart` always starts at zero. `LineChart` does too unless `zero={false}`.
+- `ScenarioComparison` compares any number of scenarios with one baseline. Set `better` to color a change, `showPercent` to add the ratio, or `signed` when the values are already changes. `ResultComparison` accepts `better` and `showPercent` as well.
+- `DataTable` stacks each row in containers up to 480px wide. Use `layout="scroll"` to keep the grid with a fixed first column. Give a column `sort` to make it sortable, and a `label` when its header is not plain text.
+- `TextField`, `SelectField`, `StepperField` and `CheckboxField` connect labels, hints and errors. `SelectField` returns the typed option value. Wrap other controls with `Field`.
+- Pass translated text for `tableLabel`, `categoryLabel`, `emptyLabel`, `metricLabel`, `baselineLabel`, `selectLabel`, `decreaseLabel` and `increaseLabel`.
 
 ## Components
 
 - **Theme & Motion:** `ThemeProvider` (wraps `MotionConfig reducedMotion="user"`), `useTheme`, `ThemeToggle`
 - **Layout & Surfaces:** `AppShell`, `Header`, `Footer`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`), `Separator`, `EmptyState`
-- **Financial Figures:** `ResultComparison`, `AnimatedNumber`, `StatCard`, `MetricStrip`
+- **Financial Figures:** `ResultComparison`, `ScenarioComparison`, `AnimatedNumber`, `StatCard`, `MetricStrip`
 - **Controls & Inputs:** `NumberSliderInput`, `SegmentedControl`, `Switch`, `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`)
+- **Form Fields:** `Field`, `TextField`, `SelectField`, `StepperField`, `CheckboxField`
+- **Charts & Tables:** `LineChart`, `BarChart`, `Meter`, `DataTable`
 - **Data Breakdowns:** `BreakdownBar`, `BreakdownList`, `BreakdownRow`
 - **Actions & Overlays:** `Button` (`primary`, `secondary`, `outline`, `ghost`, `destructive`), `Badge` (`subtle`, `solid`, `outline`), `Tooltip`, `Dialog`, `CodeBlock`
-- **Formatting Utilities:** `formatCurrency`, `formatNumber`, `formatPercent`, `cn`
+- **Formatting Utilities:** `formatCurrency`, `formatNumber`, `formatPercent`, `parseNumber`, `compareValues`, `formatChange`, `changeTone`, `cn`
 
 ## Design References & Agent Skills
 

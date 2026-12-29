@@ -1229,3 +1229,618 @@ body {
   margin:0;
   font-weight:600;
 }
+
+/* Shared states for native markup without the sliding indicators. */
+.pui-segment:has(input:checked):not(:has(.pui-segment-pill)),
+.pui-theme-option[aria-checked="true"]:not(:has(.pui-theme-pill)) {
+  background-color: var(--pui-paper);
+  color: var(--pui-ink);
+  box-shadow: var(--pui-shadow-sm);
+}
+
+.pui-segment input[type="radio"] {
+  width: 100%;
+  height: 100%;
+}
+
+.pui-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Fields */
+.pui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.pui-field-note {
+  font-weight: 400;
+  color: var(--pui-muted);
+}
+
+.pui-field-error:empty {
+  display: none;
+}
+
+.pui-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0 0.75rem;
+  background-color: var(--pui-bg);
+  border: 1px solid var(--pui-line-strong);
+  border-radius: var(--pui-radius-sm);
+  color: var(--pui-ink);
+  transition: border-color 140ms var(--pui-ease), background-color 140ms var(--pui-ease);
+}
+
+.pui-control:focus-within {
+  border-color: var(--pui-accent);
+  background-color: var(--pui-paper);
+}
+
+.pui-control:has(:is(input, select):focus-visible) {
+  outline: 2px solid var(--pui-focus);
+  outline-offset: 1px;
+}
+
+.pui-control:has([aria-invalid="true"]) {
+  border-color: var(--pui-destructive);
+}
+
+.pui-control:has(:is(input, select):disabled) {
+  opacity: 0.55;
+}
+
+.pui-control :is(input, select) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--pui-font);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The wrapper draws the focus ring around the affixes too. */
+.pui-root .pui-control :is(input, select):focus-visible {
+  outline: none;
+}
+
+.pui-control ::placeholder {
+  color: var(--pui-muted);
+  opacity: 1;
+}
+
+.pui-control-select {
+  position: relative;
+  padding: 0;
+}
+
+.pui-control-select select {
+  appearance: none;
+  padding: 0 2.2rem 0 0.75rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.pui-control-select option {
+  background-color: var(--pui-paper);
+  color: var(--pui-ink);
+}
+
+.pui-control-select svg {
+  position: absolute;
+  right: 0.7rem;
+  pointer-events: none;
+  color: var(--pui-muted);
+}
+
+.pui-stepper .pui-control {
+  width: max-content;
+  padding: 0;
+  gap: 0;
+}
+
+.pui-stepper .pui-control input {
+  width: 3.5rem;
+  text-align: center;
+  font-weight: 600;
+  appearance: textfield;
+}
+
+.pui-stepper input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.pui-step {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  align-self: stretch;
+  border: 0;
+  border-radius: calc(var(--pui-radius-sm) - 1px);
+  background: transparent;
+  color: var(--pui-ink-secondary);
+  cursor: pointer;
+  transition: background-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
+}
+
+.pui-step:hover:not(:disabled) {
+  background-color: var(--pui-soft);
+  color: var(--pui-ink);
+}
+
+.pui-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pui-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.pui-check input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0.15rem 0 0;
+  accent-color: var(--pui-accent);
+  cursor: pointer;
+}
+
+/* Font size below 16px makes iOS zoom the page on focus. */
+@media (pointer: coarse) {
+  .pui-control { min-height: 46px; }
+  .pui-control :is(input, select) { min-height: 44px; font-size: 1rem; }
+  .pui-step { width: 46px; }
+  .pui-check input { width: 22px; height: 22px; }
+}
+
+/* Meter */
+.pui-meter {
+  position: relative;
+  width: 100%;
+  height: 10px;
+}
+
+.pui-meter[data-size="sm"] {
+  height: 6px;
+}
+
+.pui-meter-track,
+.pui-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--pui-radius-pill);
+}
+
+.pui-meter-track {
+  overflow: hidden;
+  background-color: var(--pui-soft);
+}
+
+.pui-meter-fill {
+  background-color: var(--pui-meter-color, var(--pui-series-0));
+  transform: translateX(calc((var(--pui-value, 0) - 100) * 1%));
+}
+
+.pui-meter-mark {
+  position: absolute;
+  inset-block: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background-color: var(--pui-ink);
+}
+
+/* Data table */
+.pui-table-wrap {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.pui-table-view {
+  overflow-x: auto;
+}
+
+.pui-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--pui-ink);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pui-table caption:not(.pui-sr-only) {
+  padding-bottom: 0.6rem;
+  text-align: start;
+  font-weight: 600;
+}
+
+.pui-table :is(th, td) {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--pui-line);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.pui-table :is(th, td)[data-align="end"] {
+  text-align: end;
+}
+
+.pui-table thead th {
+  color: var(--pui-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.pui-table tbody th {
+  font-weight: 600;
+}
+
+.pui-table :is(tbody, tfoot) tr:last-child > * {
+  border-bottom: 0;
+}
+
+.pui-table tfoot > tr > * {
+  border-top: 1px solid var(--pui-line-strong);
+  font-weight: 700;
+}
+
+.pui-table-empty {
+  color: var(--pui-muted);
+}
+
+.pui-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: -0.3rem -0.4rem;
+  padding: 0.3rem 0.4rem;
+  border: 0;
+  border-radius: var(--pui-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
+}
+
+.pui-sort:hover,
+[aria-sort] > .pui-sort {
+  color: var(--pui-ink);
+}
+
+.pui-sort:hover {
+  background-color: var(--pui-soft);
+}
+
+.pui-sort svg {
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.pui-sort path {
+  opacity: 0.35;
+}
+
+[aria-sort="ascending"] [data-half="up"],
+[aria-sort="descending"] [data-half="down"] {
+  opacity: 1;
+}
+
+[aria-sort="ascending"] [data-half="down"],
+[aria-sort="descending"] [data-half="up"] {
+  opacity: 0;
+}
+
+/* Keep row names in view while the figures scroll. */
+[data-layout="scroll"] .pui-table :is(th, td) {
+  white-space: nowrap;
+}
+
+[data-layout="scroll"] .pui-table tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--pui-table-bg, var(--pui-paper));
+}
+
+@container (max-width: 480px) {
+  [data-layout="stack"] .pui-table,
+  [data-layout="stack"] .pui-table :is(tbody, tfoot) {
+    display: block;
+  }
+
+  [data-layout="stack"] .pui-table thead {
+    display: block;
+  }
+
+  [data-layout="stack"] .pui-table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  [data-layout="stack"] .pui-table thead th {
+    padding: 0;
+    border: 0;
+  }
+
+  [data-layout="stack"] .pui-table thead th:not([data-sortable]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  [data-layout="stack"] .pui-sort {
+    min-height: 36px;
+    margin: 0;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--pui-line);
+  }
+
+  [data-layout="stack"] .pui-table :is(tbody, tfoot) tr {
+    display: block;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--pui-line);
+  }
+
+  [data-layout="stack"] .pui-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  [data-layout="stack"] .pui-table tfoot tr {
+    border-top: 1px solid var(--pui-line-strong);
+    border-bottom: 0;
+  }
+
+  [data-layout="stack"] .pui-table :is(tbody, tfoot) :is(th, td) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.22rem 0;
+    border: 0;
+    text-align: start;
+  }
+
+  [data-layout="stack"] .pui-table :is(tbody, tfoot) td::before {
+    content: attr(data-label);
+    color: var(--pui-muted);
+    font-weight: 400;
+  }
+
+  [data-layout="stack"] .pui-table :is(tbody, tfoot) td > .pui-cell {
+    min-width: 0;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  [data-layout="stack"] .pui-table td[data-empty],
+  [data-layout="stack"] .pui-table .pui-table-empty::before {
+    display: none;
+  }
+}
+
+/* Scenario comparison */
+.pui-scenarios {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pui-scenarios > .pui-field {
+  max-width: 20rem;
+}
+
+.pui-scenario {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.pui-scenario-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--pui-ink);
+}
+
+.pui-scenario-note {
+  font-size: 0.76rem;
+  font-weight: 400;
+}
+
+.pui-scenarios strong {
+  display: block;
+  font-weight: 600;
+}
+
+.pui-delta {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pui-delta[data-pui-tone="default"] {
+  color: var(--pui-muted);
+}
+
+/* Charts */
+.pui-plot-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pui-plot-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.1rem;
+  font-size: 0.85rem;
+}
+
+.pui-plot-period {
+  color: var(--pui-ink);
+  font-weight: 650;
+}
+
+.pui-plot-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pui-plot-keys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--pui-muted);
+}
+
+.pui-plot-keys strong {
+  color: var(--pui-ink);
+  font-weight: 650;
+}
+
+.pui-plot-keys .pui-swatch {
+  background-color: currentColor;
+}
+
+.pui-line-key {
+  width: 14px;
+  height: 0;
+  flex-shrink: 0;
+  border-top: 2px solid currentColor;
+}
+
+.pui-line-key[data-dashed] {
+  border-top-style: dashed;
+}
+
+.pui-plot {
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--pui-radius-xs);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.pui-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pui-plot line,
+.pui-plot .pui-line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.pui-grid { stroke: var(--pui-line); }
+.pui-axis { stroke: var(--pui-line-strong); }
+.pui-crosshair { stroke: var(--pui-muted); }
+
+.pui-tick {
+  fill: var(--pui-muted);
+  font-family: var(--pui-font);
+  font-size: 12px;
+}
+
+.pui-line {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pui-line[data-dashed] { stroke-dasharray: 6 5; stroke-linecap: butt; }
+.pui-reference { stroke: var(--pui-ink-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.pui-area { opacity: 0.1; }
+.pui-dot { stroke: var(--pui-paper); stroke-width: 2; }
+.pui-band { fill: var(--pui-soft); }
+
+.pui-plot-data summary {
+  width: max-content;
+  padding: 0.2rem 0;
+  color: var(--pui-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pui-plot-data summary:hover {
+  color: var(--pui-ink);
+}
+
+.pui-plot-data[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.pui-plot-data .pui-table-view {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.pui-plot-data .pui-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--pui-table-bg, var(--pui-paper));
+}
+
+.pui-plot-data .pui-table thead th:first-child {
+  z-index: 2;
+}
+
+/* Column strip for plain DOM charts. Set each child's height as a percentage. */
+.pui-columns {
+  display: flex;
+  align-items: end;
+  gap: 1%;
+  height: 6rem;
+  background: repeating-linear-gradient(var(--pui-line) 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid var(--pui-line);
+}
+
+.pui-columns > * {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+}
+
+@media (forced-colors: active) {
+  .pui-meter-track { border: 1px solid; }
+  .pui-meter-fill, .pui-meter-mark { forced-color-adjust: none; background-color: Highlight; }
+  .pui-swatch, .pui-line-key, .pui-plot svg { forced-color-adjust: none; }
+}

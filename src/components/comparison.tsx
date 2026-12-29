@@ -1,5 +1,7 @@
 import { Button } from "./button.js";
 import { cn } from "../lib/cn.js";
+import { formatPercent } from "../utils/format.js";
+import { changeTone, compareValues, formatChange, type Better } from "../utils/compare.js";
 
 export interface ResultComparisonProps {
   label: string;
@@ -12,6 +14,10 @@ export interface ResultComparisonProps {
   clearLabel?: string;
   baselineLabel?: string;
   changeLabel?: string;
+  /** Color the change by whether it is an improvement. */
+  better?: Better;
+  /** Add the relative change after the absolute one. */
+  showPercent?: boolean;
   className?: string;
 }
 
@@ -26,15 +32,15 @@ export function ResultComparison({
   clearLabel = "Clear comparison",
   baselineLabel = "Pinned",
   changeLabel = "Change",
+  better,
+  showPercent = false,
   className,
 }: ResultComparisonProps) {
   const format = new Intl.NumberFormat(locale, options);
   const pinned = baseline !== null;
-  const delta = pinned
-    ? new Intl.NumberFormat(locale, { ...options, signDisplay: "exceptZero" }).format(
-        value - baseline,
-      )
-    : null;
+  const change = pinned ? compareValues(value, baseline) : null;
+  const delta = change ? formatChange(change.delta, locale, options) : null;
+  const flat = delta === formatChange(0, locale, options);
   return (
     <div data-slot="result-comparison" className={cn("pui-comparison pui-nums", className)}>
       <div className="pui-comparison-head">
@@ -54,7 +60,17 @@ export function ResultComparison({
           </div>
           <div>
             <dt>{changeLabel}</dt>
-            <dd>{delta}</dd>
+            <dd data-pui-tone={flat || !change ? "default" : changeTone(change.delta, better)}>
+              {delta}
+              {showPercent && change && change.ratio !== null && !flat
+                ? " (" +
+                  formatPercent(change.ratio, locale, {
+                    maximumFractionDigits: 1,
+                    signDisplay: "exceptZero",
+                  }) +
+                  ")"
+                : null}
+            </dd>
           </div>
         </dl>
       )}

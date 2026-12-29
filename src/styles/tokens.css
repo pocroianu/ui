@@ -33,11 +33,11 @@
   --pui-shadow-lg: 0 20px 48px rgba(17, 22, 25, 0.14), 0 4px 12px rgba(17, 22, 25, 0.06);
   --pui-backdrop: rgba(17, 22, 25, 0.44);
   --pui-focus: #0b6a5d;
-  --pui-series-0: #0b6a5d;
-  --pui-series-1: #3b63a8;
-  --pui-series-2: #c97a2b;
-  --pui-series-3: #8c4f8a;
-  --pui-series-4: #c24b5a;
+  --pui-series-0: #007d5f;
+  --pui-series-1: #3a5fb0;
+  --pui-series-2: #c2711a;
+  --pui-series-3: #8a4a9c;
+  --pui-series-4: #d14b4b;
 }
 
 [data-theme="dark"] {
@@ -72,11 +72,11 @@
   --pui-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.58);
   --pui-backdrop: rgba(4, 7, 10, 0.7);
   --pui-focus: #55d6b8;
-  --pui-series-0: #4ad0b0;
-  --pui-series-1: #6b96e8;
-  --pui-series-2: #e6a04c;
-  --pui-series-3: #bd83be;
-  --pui-series-4: #e57382;
+  --pui-series-0: #35b596;
+  --pui-series-1: #5f8de6;
+  --pui-series-2: #d08a30;
+  --pui-series-3: #a87be0;
+  --pui-series-4: #ec6a5e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -113,11 +113,11 @@
     --pui-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.58);
     --pui-backdrop: rgba(4, 7, 10, 0.7);
     --pui-focus: #55d6b8;
-    --pui-series-0: #4ad0b0;
-    --pui-series-1: #6b96e8;
-    --pui-series-2: #e6a04c;
-    --pui-series-3: #bd83be;
-    --pui-series-4: #e57382;
+    --pui-series-0: #35b596;
+    --pui-series-1: #5f8de6;
+    --pui-series-2: #d08a30;
+    --pui-series-3: #a87be0;
+    --pui-series-4: #ec6a5e;
   }
 }
 

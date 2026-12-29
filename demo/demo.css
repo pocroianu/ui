@@ -234,3 +234,18 @@
 @media (max-width: 370px) {
   .demo-brand span { position: absolute; clip-path: inset(50%); }
 }
+
+.pg-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.pg-fields > :not(.pui-stepper) { flex: 1 1 9.5rem; }
+.pg-share {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+.pg-share .pui-meter { width: 72px; }

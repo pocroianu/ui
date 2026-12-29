@@ -14,7 +14,8 @@ import { join, dirname } from "node:path";
 const dir = mkdtempSync(".preact-");
 try {
   for (const name of readdirSync("src", { recursive: true })) {
-    if (!/\.tsx?$/.test(name)) continue;
+    // The DOM bindings have no framework variant.
+    if (!/\.tsx?$/.test(name) || /^dom\b/.test(name)) continue;
     const target = join(dir, name);
     mkdirSync(dirname(target), { recursive: true });
     const code = readFileSync(join("src", name), "utf8")

@@ -1,5 +1,6 @@
 export * from "./lib/cn.js";
 export * from "./utils/format.js";
+export * from "./utils/compare.js";
 export * from "./theme/index.js";
 export * from "./components/button.js";
 export * from "./components/layout.js";
@@ -9,3 +10,8 @@ export * from "./components/controls.js";
 export * from "./components/breakdown.js";
 export * from "./components/overlays.js";
 export * from "./components/comparison.js";
+export * from "./components/scenarios.js";
+export * from "./components/charts.js";
+export * from "./components/table.js";
+export * from "./components/fields.js";
+export * from "./components/meter.js";

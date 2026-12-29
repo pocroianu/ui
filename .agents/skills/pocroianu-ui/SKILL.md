@@ -29,6 +29,10 @@ Wrap the root application in `<ThemeProvider storageKey="<app>-theme">`, which a
 - **App chrome:** `AppShell`, `Header`, `Footer`, `ThemeToggle`
 - **Primary KPI readouts:** `MetricStrip`, `StatCard` (flat tile, never nested Card inside Card), `AnimatedNumber` (smooth spring ticker in `tabular-nums`)
 - **Controls:** `NumberSliderInput` (synced formatted input + progress range + preset chips), `SegmentedControl` (`layoutId` spring pill), `Switch`, `Tabs` / `TabsList` / `TabsTrigger` / `TabsContent`
+- **Form fields:** `TextField`, `SelectField`, `StepperField`, `CheckboxField`, or `Field` around a custom control
+- **Charts:** `LineChart` for change over time, `BarChart` for amounts per period, `Meter` for one value against a limit. At most five series. Never add a second y-axis
+- **Comparisons and tables:** `ResultComparison` for one pinned figure, `ScenarioComparison` for several options, `DataTable` for records
+- **Plain HTML apps:** the same class names with `@pocroianu/ui/dom`, `/chart`, `/compare` and `/format`. Do not add React or Preact to a framework-free app
 - **Breakdowns:** `BreakdownBar` (interactive hover/focus scrub readout + legend), `BreakdownList`, `BreakdownRow` (`normal` | `subtotal` | `total`)
 - **Surfaces & overlays:** `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`), `Button` (`primary` | `secondary` | `outline` | `ghost` | `destructive`), `Badge`, `Separator`, `Tooltip`, `Dialog`, `EmptyState`, `CodeBlock`
 - **Formatting:** `formatCurrency`, `formatNumber`, `formatPercent`, `cn`

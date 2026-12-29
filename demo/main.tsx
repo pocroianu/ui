@@ -5,6 +5,7 @@ import "../src/styles/tokens.css";
 import "../src/styles/components.css";
 import "./demo.css";
 import { StageHero } from "./StageHero.js";
+import { Planning } from "./Planning.js";
 
 const money = (value: number) =>
   UI.formatCurrency(Math.round(value), "RON", "ro-RO", {
@@ -136,6 +137,10 @@ function Playground() {
               <a href="#figures">Figures</a>
               <a href="#controls">Controls</a>
               <a href="#breakdowns">Breakdowns</a>
+              <a href="#charts">Charts</a>
+              <a href="#tables">Tables</a>
+              <a href="#scenarios">Scenarios</a>
+              <a href="#forms">Forms</a>
               <a href="#overlays">Overlays</a>
               <a href="https://github.com/pocroianu/ui" target="_blank" rel="noopener noreferrer">
                 GitHub
@@ -193,7 +198,7 @@ function Playground() {
         </div>
       </section>
 
-      <section id="figures" className="pg-band pg-band-alt">
+      <section id="figures" className="pg-band">
         <div className="pui-wrap">
           <div className="pg-band-head">
             <h2>Financial figures</h2>
@@ -232,7 +237,7 @@ function Playground() {
         </div>
       </section>
 
-      <section id="controls" className="pg-band">
+      <section id="controls" className="pg-band pg-band-alt">
         <div className="pui-wrap">
           <div className="pg-band-head">
             <h2>Controls and inputs</h2>
@@ -305,7 +310,7 @@ function Playground() {
         </div>
       </section>
 
-      <section id="breakdowns" className="pg-band pg-band-alt">
+      <section id="breakdowns" className="pg-band">
         <div className="pui-wrap">
           <div className="pg-band-head">
             <h2>Breakdowns</h2>
@@ -342,7 +347,9 @@ function Playground() {
         </div>
       </section>
 
-      <section id="overlays" className="pg-band">
+      <Planning />
+
+      <section id="overlays" className="pg-band pg-band-alt">
         <div className="pui-wrap">
           <div className="pg-band-head">
             <h2>Buttons, cards, and overlays</h2>
