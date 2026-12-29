@@ -139,7 +139,7 @@ function Playground() {
         <UI.Footer>
           <span>Geani Pocroianu</span>
           <div className="pg-footer-links">
-            <a href="https://pocroianu.github.io/">Home</a>
+            <a href="https://pocroianu.net/">Home</a>
             <a href="https://github.com/pocroianu/ui">Source</a>
             <a href="https://github.com/pocroianu/ui/blob/main/LICENSE">MIT License</a>
           </div>

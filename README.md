@@ -2,7 +2,7 @@
 
 Shared React + TypeScript UI component library with Motion spring physics, composable `data-slot` primitives, and editorial fintech design tokens — built for calculators and interactive data tools.
 
-**Live Playground:** [https://pocroianu.github.io/ui/](https://pocroianu.github.io/ui/)
+**Live Playground:** [https://pocroianu.net/ui/](https://pocroianu.net/ui/)
 
 ## Install
 

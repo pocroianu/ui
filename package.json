@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "Shared React + TypeScript UI component library with Motion physics and editorial fintech tokens for calculators and data tools",
   "repository": "github:pocroianu/ui",
-  "homepage": "https://pocroianu.github.io/ui/",
+  "homepage": "https://pocroianu.net/ui/",
   "files": [
     "dist"
   ],
