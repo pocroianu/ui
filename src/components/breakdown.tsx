@@ -1,5 +1,4 @@
-import { useState, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn.js";
 import { formatNumber, formatPercent } from "../utils/format.js";
 import { EmptyState } from "./layout.js";
@@ -62,6 +61,7 @@ export function BreakdownBar({
   className?: string;
 }) {
   const [active, setActive] = useState<number | null>(null);
+  const activeAtPress = useRef<number | null>(null);
   const parts = items.filter((x) => x.value > 0 && Number.isFinite(x.value));
   const total = parts.reduce((sum, x) => sum + x.value, 0);
 
@@ -98,15 +98,12 @@ export function BreakdownBar({
         {parts.map((p, i) => {
           const dimmed = active !== null && active !== i;
           return (
-            <motion.span
+            <span
               key={p.label}
               className="pui-track-segment"
-              animate={{
-                opacity: dimmed ? 0.28 : 1,
-                scaleY: active === i ? 1.12 : 1,
-              }}
-              transition={{ type: "spring", stiffness: 420, damping: 32 }}
               style={{
+                opacity: dimmed ? 0.28 : 1,
+                transform: active === i ? "scaleY(1.12)" : undefined,
                 flex: p.value,
                 backgroundColor: color(i),
               }}
@@ -129,7 +126,11 @@ export function BreakdownBar({
               aria-label={[p.label, format(p.value), share].join(" ")}
               aria-pressed={isPressed}
               onMouseEnter={() => setActive(i)}
-              onClick={() => setActive(isPressed ? null : i)}
+              onPointerDown={() => {
+                activeAtPress.current = active;
+              }}
+              // A tap also sends hover and focus, so toggle from the state before the press.
+              onClick={(e) => setActive((e.detail ? activeAtPress.current : active) === i ? null : i)}
               onFocus={() => setActive(i)}
               onBlur={() => setActive(null)}
               onKeyDown={(e) => {

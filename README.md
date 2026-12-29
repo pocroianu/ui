@@ -128,6 +128,12 @@ NumberSliderInput accepts showBounds and invalidMessage. The parser favors valid
 - `TextField`, `SelectField`, `StepperField` and `CheckboxField` connect labels, hints and errors. `SelectField` returns the typed option value. Wrap other controls with `Field`.
 - Pass translated text for `tableLabel`, `categoryLabel`, `emptyLabel`, `metricLabel`, `baselineLabel`, `selectLabel`, `decreaseLabel` and `increaseLabel`.
 
+## Motion
+
+- Results, the engraving and slider fills follow the input directly. Use `AnimatedNumber` with `instant` next to a slider.
+- Indicators glide after a pointer press. Keyboard changes and focus rings appear at once.
+- Hover styles apply only to devices that hover. With reduced motion, the engraving stays still.
+
 ## Components
 
 - **Theme & Motion:** `ThemeProvider` (wraps `MotionConfig reducedMotion="user"`), `useTheme`, `ThemeToggle`

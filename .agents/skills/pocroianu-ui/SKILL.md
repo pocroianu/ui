@@ -56,7 +56,7 @@ The look comes from engraved banknotes: cool paper, evergreen ink and one deep g
 ## 4. Non-Negotiable Craft Floor (Hallmark + Taste Skill + Stageshow)
 
 1. **Token-driven styling only:** Reference `--pui-*` CSS custom properties (`--pui-bg`, `--pui-paper`, `--pui-ink`, `--pui-muted`, `--pui-line`, `--pui-accent`, `--pui-positive`, `--pui-warning`, `--pui-destructive`, `--pui-series-0..4`) instead of hard-coded hex colors.
-2. **Motion discipline:** Never use `transition: all`. Never animate `width`, `height`, `top`, or `left`. Use `transform` and `opacity` or `motion/react` springs (`AnimatedNumber`, `layoutId`, `AnimatePresence`). Always respect `prefers-reduced-motion`.
+2. **Motion discipline:** Never use `transition: all`. Never animate `width`, `height`, `top`, or `left`. Use `transform` and `opacity` or `motion/react` springs (`AnimatedNumber`, `layoutId`, `AnimatePresence`). Always respect `prefers-reduced-motion`. Anything tied to a slider follows it without a transition. Keyboard changes are immediate. Gate hover styles with `@media (hover: hover) and (pointer: fine)`.
 3. **Typography & copy discipline:**
    - Sentence case headings (`--pui-font-display` or crisp tight-tracked display type); **no eyebrows**, **no tracked ALL-CAPS labels**, **no middle-dot-joined metadata strings**, **no arrows glued to link text**, **no emojis as icons**, **no purple-to-blue gradients**.
    - Every financial figure uses `.pui-nums` (`font-variant-numeric: tabular-nums`).

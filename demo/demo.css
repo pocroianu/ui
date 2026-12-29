@@ -180,8 +180,10 @@ html {
   cursor: pointer;
 }
 
-.pg-code summary:hover {
-  color: var(--pui-ink);
+@media (hover: hover) and (pointer: fine) {
+  .pg-code summary:hover {
+    color: var(--pui-ink);
+  }
 }
 
 .pg-code[open] summary {
@@ -229,8 +231,10 @@ html {
   font-weight: 500;
 }
 
-.pg-footer-links a:hover {
-  color: var(--pui-ink);
+@media (hover: hover) and (pointer: fine) {
+  .pg-footer-links a:hover {
+    color: var(--pui-ink);
+  }
 }
 
 @media (max-width: 920px) {

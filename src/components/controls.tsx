@@ -10,6 +10,7 @@ import {
 } from "react";
 import { motion } from "motion/react";
 import { cn } from "../lib/cn.js";
+import { useIndicatorMotion } from "../lib/indicator.js";
 import { formatNumber, parseNumber } from "../utils/format.js";
 
 export type NumberSliderInputProps = {
@@ -176,8 +177,10 @@ export function SegmentedControl<T extends string>({
   className?: string;
 }) {
   const name = useId();
+  const indicator = useIndicatorMotion(value);
   return (
     <div
+      {...indicator.handlers}
       data-slot="segmented-control"
       role="radiogroup"
       aria-label={label}
@@ -190,9 +193,10 @@ export function SegmentedControl<T extends string>({
             <input type="radio" name={name} checked={active} onChange={() => onChange(o.value)} />
             {active ? (
               <motion.span
-                layoutId={"pui-seg-" + name}
+                layoutId={`pui-seg-${name}-${indicator.group}`}
+                layoutDependency={value}
                 className="pui-segment-pill"
-                transition={{ type: "spring", stiffness: 480, damping: 36 }}
+                transition={indicator.transition()}
                 aria-hidden="true"
               />
             ) : null}
@@ -222,8 +226,13 @@ export function Switch({
   className,
 }: SwitchProps) {
   const id = useId();
+  const indicator = useIndicatorMotion(checked);
   return (
-    <div data-slot="switch-field" className={cn("pui-switch-row", className)}>
+    <div
+      {...indicator.handlers}
+      data-slot="switch-field"
+      className={cn("pui-switch-row", className)}
+    >
       <div className="pui-switch-copy">
         <label htmlFor={id} className="pui-switch-label">
           {label}
@@ -249,7 +258,7 @@ export function Switch({
         <motion.span
           className="pui-switch-thumb"
           animate={{ x: checked ? 18 : 0 }}
-          transition={{ type: "spring", stiffness: 560, damping: 34 }}
+          transition={indicator.transition()}
           aria-hidden="true"
         />
       </button>
@@ -261,6 +270,7 @@ interface TabsContextValue {
   value: string;
   setValue: (next: string) => void;
   baseId: string;
+  indicator: ReturnType<typeof useIndicatorMotion>;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -281,6 +291,7 @@ export function Tabs({
   const [internal, setInternal] = useState(defaultValue);
   const current = value ?? internal;
   const baseId = useId();
+  const indicator = useIndicatorMotion(current);
 
   function setValue(next: string) {
     if (value === undefined) setInternal(next);
@@ -288,7 +299,7 @@ export function Tabs({
   }
 
   return (
-    <TabsContext.Provider value={{ value: current, setValue, baseId }}>
+    <TabsContext.Provider value={{ value: current, setValue, baseId, indicator }}>
       <div data-slot="tabs" className={cn("pui-tabs", className)}>
         {children}
       </div>
@@ -306,6 +317,7 @@ export function TabsList({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const ctx = useContext(TabsContext);
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const triggers = Array.from(
@@ -330,6 +342,7 @@ export function TabsList({
 
   return (
     <div
+      {...ctx?.indicator.handlers}
       ref={ref}
       data-slot="tabs-list"
       role="tablist"
@@ -370,9 +383,10 @@ export function TabsTrigger({
     >
       {active ? (
         <motion.span
-          layoutId={"pui-tab-indicator-" + ctx.baseId}
+          layoutId={`pui-tab-indicator-${ctx.baseId}-${ctx.indicator.group}`}
+          layoutDependency={ctx.value}
           className="pui-tab-indicator"
-          transition={{ type: "spring", stiffness: 500, damping: 38 }}
+          transition={ctx.indicator.transition()}
           aria-hidden="true"
         />
       ) : null}

@@ -87,8 +87,10 @@ body {
   transition: color 140ms var(--pui-ease);
 }
 
-.pui-nav a:hover {
-  color: var(--pui-ink);
+@media (hover: hover) and (pointer: fine) {
+  .pui-nav a:hover {
+    color: var(--pui-ink);
+  }
 }
 
 .pui-header-actions {
@@ -247,8 +249,10 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--pui-shadow-sm);
 }
 
-.pui-btn-primary:hover:not(:disabled) {
-  background-color: var(--pui-accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .pui-btn-primary:hover:not(:disabled) {
+    background-color: var(--pui-accent-hover);
+  }
 }
 
 .pui-btn-secondary {
@@ -257,9 +261,11 @@ body {
   border-color: transparent;
 }
 
-.pui-btn-secondary:hover:not(:disabled) {
-  background-color: var(--pui-paper);
-  border-color: var(--pui-line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .pui-btn-secondary:hover:not(:disabled) {
+    background-color: var(--pui-paper);
+    border-color: var(--pui-line-strong);
+  }
 }
 
 .pui-btn-outline {
@@ -269,9 +275,11 @@ body {
   box-shadow: var(--pui-shadow-sm);
 }
 
-.pui-btn-outline:hover:not(:disabled) {
-  background-color: var(--pui-paper-hover);
-  border-color: var(--pui-line-strong);
+@media (hover: hover) and (pointer: fine) {
+  .pui-btn-outline:hover:not(:disabled) {
+    background-color: var(--pui-paper-hover);
+    border-color: var(--pui-line-strong);
+  }
 }
 
 .pui-btn-ghost {
@@ -279,9 +287,11 @@ body {
   color: var(--pui-ink-secondary);
 }
 
-.pui-btn-ghost:hover:not(:disabled) {
-  background-color: var(--pui-soft);
-  color: var(--pui-ink);
+@media (hover: hover) and (pointer: fine) {
+  .pui-btn-ghost:hover:not(:disabled) {
+    background-color: var(--pui-soft);
+    color: var(--pui-ink);
+  }
 }
 
 .pui-btn-destructive {
@@ -289,8 +299,10 @@ body {
   color: var(--pui-on-accent);
 }
 
-.pui-btn-destructive:hover:not(:disabled) {
-  background-color: var(--pui-destructive-hover);
+@media (hover: hover) and (pointer: fine) {
+  .pui-btn-destructive:hover:not(:disabled) {
+    background-color: var(--pui-destructive-hover);
+  }
 }
 
 /* Badges */
@@ -666,10 +678,9 @@ body {
   .pui-range-wrap input:hover::-moz-range-thumb { transform: scale(1.1); }
 }
 
-.pui-range-wrap input:active::-webkit-slider-thumb { transform: scale(0.94); }
-.pui-range-wrap input:active::-moz-range-thumb { transform: scale(0.94); }
-
 @media (prefers-reduced-motion: no-preference) {
+  .pui-range-wrap input:active::-webkit-slider-thumb { transform: scale(0.94); }
+  .pui-range-wrap input:active::-moz-range-thumb { transform: scale(0.94); }
   :is(.pui-btn, .pui-chip, .pui-code-copy, .pui-dialog-close):enabled:active:not(:focus-visible) {
     scale: 0.97;
   }
@@ -698,9 +709,11 @@ body {
   border-color: transparent;
 }
 
-.pui-chip:hover {
-  border-color: var(--pui-line-strong);
-  color: var(--pui-ink);
+@media (hover: hover) and (pointer: fine) {
+  .pui-chip:hover {
+    border-color: var(--pui-line-strong);
+    color: var(--pui-ink);
+  }
 }
 
 .pui-chip[aria-pressed="true"] {
@@ -929,6 +942,7 @@ body {
   transform-origin: center;
   cursor: pointer;
   min-width: 3px;
+  transition: opacity 140ms var(--pui-ease), transform 140ms var(--pui-ease);
 }
 
 .pui-track-segment:first-child {
@@ -965,9 +979,15 @@ body {
   transition: background-color 140ms var(--pui-ease), border-color 140ms var(--pui-ease);
 }
 
-.pui-legend:hover,
+.pui-legend:active,
 .pui-legend[data-active="true"] {
   background-color: var(--pui-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pui-legend:hover {
+    background-color: var(--pui-soft);
+  }
 }
 
 .pui-legend-left,
@@ -1076,15 +1096,19 @@ body {
   transition: border-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
 }
 
-.pui-tip-trigger:hover {
-  border-color: var(--pui-accent);
-  color: var(--pui-accent);
+@media (hover: hover) and (pointer: fine) {
+  .pui-tip-trigger:hover {
+    border-color: var(--pui-accent);
+    color: var(--pui-accent);
+  }
 }
 
 .pui-tip-content {
   position: absolute;
   right: 0;
   bottom: calc(100% + 8px);
+  /* The trigger center. Tooltip measures it again when a page moves the bubble. */
+  transform-origin: calc(100% - 11px) calc(100% + 8px);
   z-index: 40;
   width: max-content;
   max-width: 260px;
@@ -1156,9 +1180,11 @@ body {
   transition: scale 160ms var(--pui-ease), background-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
 }
 
-.pui-dialog-close:hover {
-  background-color: var(--pui-soft);
-  color: var(--pui-ink);
+@media (hover: hover) and (pointer: fine) {
+  .pui-dialog-close:hover {
+    background-color: var(--pui-soft);
+    color: var(--pui-ink);
+  }
 }
 
 .pui-dialog-body {
@@ -1211,8 +1237,10 @@ body {
   transition: scale 160ms var(--pui-ease), background-color 140ms var(--pui-ease), border-color 140ms var(--pui-ease);
 }
 
-.pui-code-copy:hover {
-  background-color: var(--pui-code-line);
+@media (hover: hover) and (pointer: fine) {
+  .pui-code-copy:hover {
+    background-color: var(--pui-code-line);
+  }
 }
 
 .pui-code-pre {
@@ -1258,6 +1286,16 @@ body {
 
 .pui-empty-action {
   margin-top: 0.6rem;
+}
+
+/* Keyboard changes and focus rings appear at once. */
+:is(.pui-tabs-list, .pui-segments, .pui-theme-toggle):has(:focus-visible)
+  :is(.pui-tab-trigger, .pui-segment, .pui-theme-option),
+.pui-switch:focus-visible,
+.pui-chart:has(.pui-legend:focus-visible) :is(.pui-track-segment, .pui-legend),
+.pui-input-box:focus-within,
+.pui-control:focus-within {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1464,9 +1502,16 @@ body {
   transition: background-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
 }
 
-.pui-step:hover:not(:disabled) {
-  background-color: var(--pui-soft);
+.pui-step:active:not(:disabled) {
+  background-color: var(--pui-line);
   color: var(--pui-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pui-step:hover:not(:disabled, :active) {
+    background-color: var(--pui-soft);
+    color: var(--pui-ink);
+  }
 }
 
 .pui-step:disabled {
@@ -1618,13 +1663,19 @@ body {
   transition: background-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
 }
 
-.pui-sort:hover,
 [aria-sort] > .pui-sort {
   color: var(--pui-ink);
 }
 
-.pui-sort:hover {
+.pui-sort:active {
   background-color: var(--pui-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pui-sort:hover {
+    background-color: var(--pui-soft);
+    color: var(--pui-ink);
+  }
 }
 
 .pui-sort svg {
@@ -1904,8 +1955,10 @@ body {
   cursor: pointer;
 }
 
-.pui-plot-data summary:hover {
-  color: var(--pui-ink);
+@media (hover: hover) and (pointer: fine) {
+  .pui-plot-data summary:hover {
+    color: var(--pui-ink);
+  }
 }
 
 .pui-plot-data[open] summary {
@@ -1979,9 +2032,13 @@ body {
   -webkit-mask: var(--pui-engraving) center / contain no-repeat;
   mask: var(--pui-engraving) center / contain no-repeat;
   opacity: 0.3;
+  /* Tied to the slider, so it must not ease behind it. */
   rotate: calc(var(--pui-share, 0) * 60deg);
-  transition: rotate 700ms var(--pui-ease);
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pui-result::after { rotate: none; }
 }
 
 .pui-result :focus-visible {

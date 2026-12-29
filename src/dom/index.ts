@@ -151,6 +151,7 @@ export function bindBreakdown(chart: HTMLElement) {
     if (el) el.textContent = text;
   };
   let active: number | null = null;
+  let activeAtPress: number | null = null;
   let total = { label: "Total", value: "", share: "100%" };
   let items: readonly BreakdownItem[] = [];
   function highlight(index: number | null) {
@@ -173,7 +174,11 @@ export function bindBreakdown(chart: HTMLElement) {
     listen(cleanups, legend, "mouseenter", () => highlight(i));
     if (bars[i]) listen(cleanups, bars[i], "mouseenter", () => highlight(i));
     listen(cleanups, legend, "blur", () => highlight(null));
-    listen(cleanups, legend, "click", () => highlight(active === i ? null : i));
+    // A tap also sends hover and focus, so toggle from the state before the press.
+    listen(cleanups, legend, "pointerdown", () => void (activeAtPress = active));
+    listen(cleanups, legend, "click", (e) =>
+      highlight((e.detail ? activeAtPress : active) === i ? null : i),
+    );
     listen(cleanups, legend, "keydown", (e) => {
       if (e.key === "Escape") highlight(null);
     });

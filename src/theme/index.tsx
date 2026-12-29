@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { MotionConfig, motion } from "motion/react";
+import { useIndicatorMotion } from "../lib/indicator.js";
 
 export type Theme = "light" | "dark" | "system";
 
@@ -94,9 +95,11 @@ const THEME_OPTIONS: readonly { value: Theme; label: string }[] = [
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const groupId = useId();
+  const indicator = useIndicatorMotion(theme);
 
   return (
     <div
+      {...indicator.handlers}
       data-slot="theme-toggle"
       role="radiogroup"
       aria-label="Color theme"
@@ -116,9 +119,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
           >
             {active ? (
               <motion.span
-                layoutId={"pui-theme-pill-" + groupId}
+                layoutId={`pui-theme-pill-${groupId}-${indicator.group}`}
+                layoutDependency={theme}
                 className="pui-theme-pill"
-                transition={{ type: "spring", stiffness: 480, damping: 36 }}
+                transition={indicator.transition()}
                 aria-hidden="true"
               />
             ) : null}

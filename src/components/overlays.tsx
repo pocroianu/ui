@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../lib/cn.js";
 
@@ -15,12 +15,34 @@ export function Tooltip({
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+  const openAtPress = useRef(false);
+  const still = useRef(false);
+
+  // Pages can move the bubble, so measure where the trigger sits. Offsets ignore the entry scale.
+  useLayoutEffect(() => {
+    const tip = open && root.current?.querySelector<HTMLElement>('[role="tooltip"]');
+    const box = tip && tip.offsetParent?.getBoundingClientRect();
+    if (!tip || !box) return;
+    const trigger = root.current!.querySelector("button")!.getBoundingClientRect();
+    const top = box.top + tip.offsetTop;
+    const x = trigger.left + trigger.width / 2 - box.left - tip.offsetLeft;
+    const y = (trigger.top > top ? trigger.top : trigger.bottom) - top;
+    tip.style.transformOrigin = `${x}px ${y}px`;
+  }, [open]);
 
   return (
     <span
+      ref={root}
       data-slot="tooltip"
       className={cn("pui-tip", className)}
-      onMouseEnter={() => setOpen(true)}
+      onPointerDownCapture={() => {
+        openAtPress.current = open;
+      }}
+      onMouseEnter={() => {
+        still.current = false;
+        setOpen(true);
+      }}
       onMouseLeave={() => setOpen(false)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -36,8 +58,12 @@ export function Tooltip({
         className="pui-tip-trigger"
         aria-label={label}
         aria-describedby={open ? id : undefined}
-        onClick={() => setOpen((v) => !v)}
-        onFocus={() => setOpen(true)}
+        // A tap also sends hover and focus, so toggle from the state before the press.
+        onClick={(e) => setOpen(e.detail ? !openAtPress.current : !open)}
+        onFocus={(e) => {
+          still.current = e.currentTarget.matches(":focus-visible");
+          setOpen(true);
+        }}
       >
         {trigger ?? "?"}
       </button>
@@ -47,9 +73,9 @@ export function Tooltip({
             id={id}
             role="tooltip"
             className="pui-tip-content"
-            initial={{ opacity: 0, y: 4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
+            initial={still.current ? false : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
             transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
           >
             {children}
@@ -99,7 +125,8 @@ export function Dialog({
           className="pui-dialog-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          // Free the page as soon as closing starts.
+          exit={{ opacity: 0, pointerEvents: "none" }}
           transition={{ duration: 0.16 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) onOpenChange(false);
@@ -114,7 +141,7 @@ export function Dialog({
             className={cn("pui-dialog", className)}
             initial={{ opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.14 } }}
             transition={{ type: "spring", stiffness: 460, damping: 36 }}
           >
             <div className="pui-dialog-head">

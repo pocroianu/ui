@@ -24,7 +24,7 @@ export function StageHero() {
       <UI.ResultPanel
         className="stage-result"
         label="Net take-home"
-        value={<UI.AnimatedNumber value={net} format={formatRon} />}
+        value={<UI.AnimatedNumber instant value={net} format={formatRon} />}
         context={period === "year" ? "per year, after contributions and tax" : "per month, after contributions and tax"}
         share={turn}
       >

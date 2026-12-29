@@ -181,11 +181,11 @@ function Playground() {
                 <UI.Button
                   variant="primary"
                   size="lg"
-                  onClick={() =>
+                  onClick={(e) =>
                     document
                       .getElementById("figures")
                       ?.scrollIntoView({
-                        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        behavior: !e.detail || window.matchMedia("(prefers-reduced-motion: reduce)").matches
                           ? "instant"
                           : "smooth",
                       })

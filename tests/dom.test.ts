@@ -99,6 +99,26 @@ it("inspects breakdown items and keeps the selection through updates", () => {
   expect($(".pui-readout-name").textContent).toBe("Total");
 });
 
+it("keeps a tapped slice selected until the next tap", () => {
+  document.body.innerHTML = `<div class="pui-chart"><span class="pui-readout-name"></span>
+    <button class="pui-legend"><span class="pui-legend-name">Net</span></button></div>`;
+  const chart = bindBreakdown($(".pui-chart"));
+  chart.update({ total: { value: "100" }, items: [{ value: "60", share: "60%", weight: 60 }] });
+  const legend = $(".pui-legend");
+  // Browsers send hover and focus between the press and its click.
+  const tap = () => {
+    legend.dispatchEvent(new Event("pointerdown"));
+    legend.dispatchEvent(new MouseEvent("mouseenter"));
+    legend.focus();
+    legend.dispatchEvent(new MouseEvent("click", { detail: 1 }));
+  };
+  tap();
+  expect(legend.getAttribute("aria-pressed")).toBe("true");
+  tap();
+  expect(legend.getAttribute("aria-pressed")).toBe("false");
+  chart.dispose();
+});
+
 it("bounds meter values", () => {
   const meter = document.createElement("div");
   for (const [input, value] of [
