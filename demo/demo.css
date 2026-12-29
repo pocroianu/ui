@@ -1,0 +1,58 @@
+.brand,
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+.brand svg,
+small,
+a {
+  color: var(--pui-accent);
+}
+a {
+  font-weight: 600;
+  text-decoration: none;
+}
+small {
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.intro {
+  justify-content: space-between;
+  margin: 44px 0 26px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+h1 {
+  font-size: clamp(36px, 5vw, 54px);
+  line-height: 1.12;
+  letter-spacing: -0.06em;
+  margin: 8px 0;
+}
+.intro p {
+  margin: 0;
+  color: var(--pui-muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 16px;
+  margin: 16px 0;
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--pui-line);
+  margin: 24px 0;
+}
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .intro {
+    margin-top: 24px;
+  }
+}

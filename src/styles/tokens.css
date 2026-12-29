@@ -1,0 +1,71 @@
+:root,
+[data-theme="light"],
+[data-theme="system"] {
+  color-scheme: light;
+  --pui-bg: #f3f7f7;
+  --pui-paper: #ffffff;
+  --pui-ink: #122e35;
+  --pui-muted: #526971;
+  --pui-line: #dbe5e6;
+  --pui-soft: #edf3f3;
+  --pui-accent: #006e60;
+  --pui-tint: #e0f6ee;
+  --pui-positive: #137341;
+  --pui-warning: #925207;
+  --pui-on-accent: #ffffff;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pui-bg: #0c1822;
+  --pui-paper: #152733;
+  --pui-ink: #f1faf9;
+  --pui-muted: #b0c4cd;
+  --pui-line: #334955;
+  --pui-soft: #213844;
+  --pui-accent: #73e5ce;
+  --pui-tint: #183f41;
+  --pui-positive: #83e8af;
+  --pui-warning: #ffca77;
+  --pui-on-accent: #09211f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]),
+  [data-theme="system"] {
+    color-scheme: dark;
+    --pui-bg: #0c1822;
+    --pui-paper: #152733;
+    --pui-ink: #f1faf9;
+    --pui-muted: #b0c4cd;
+    --pui-line: #334955;
+    --pui-soft: #213844;
+    --pui-accent: #73e5ce;
+    --pui-tint: #183f41;
+    --pui-positive: #83e8af;
+    --pui-warning: #ffca77;
+    --pui-on-accent: #09211f;
+  }
+}
+:root {
+  --pui-series-0: #0baa80;
+  --pui-series-1: #5774db;
+  --pui-series-2: #9a78dd;
+  --pui-series-3: #f3ac4f;
+  --pui-series-4: #ec7580;
+  --pui-radius: 18px;
+  --pui-font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+.pui-nums {
+  font-variant-numeric: tabular-nums;
+}
+[data-pui-tone="positive"] {
+  color: var(--pui-positive);
+}
+[data-pui-tone="accent"] {
+  color: var(--pui-accent);
+}
+[data-pui-tone="warning"] {
+  color: var(--pui-warning);
+}
+[data-pui-tone="default"] {
+  color: var(--pui-ink);
+}
