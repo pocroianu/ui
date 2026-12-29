@@ -1,6 +1,6 @@
 {
   "name": "@pocroianu/ui",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "type": "module",
   "license": "MIT",
   "description": "Calculator components for React and Preact, financial charts, design tokens and framework-free utilities",

@@ -104,12 +104,18 @@ function Plot({
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     // Draw at the real width so axis text keeps its size on a phone.
+    // The SVG aspect ratio can resize its own container. Commit outside observer delivery.
+    let frame = 0;
     const observer = new ResizeObserver(([entry]) => {
       const next = Math.round(entry.contentRect.width);
-      if (next > 0) setWidth(next);
+      cancelAnimationFrame(frame);
+      if (next > 0) frame = requestAnimationFrame(() => setWidth(next));
     });
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [hasData]);
 
   if (!hasData) return <EmptyState title={emptyLabel} />;
