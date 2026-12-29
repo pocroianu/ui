@@ -10,7 +10,7 @@ import {
 } from "react";
 import { motion } from "motion/react";
 import { cn } from "../lib/cn.js";
-import { formatNumber } from "../utils/format.js";
+import { formatNumber, parseNumber } from "../utils/format.js";
 
 export type NumberSliderInputProps = {
   label: string;
@@ -24,6 +24,8 @@ export type NumberSliderInputProps = {
   locale?: string;
   presets?: readonly number[];
   hint?: ReactNode;
+  showBounds?: boolean;
+  invalidMessage?: string;
   className?: string;
 };
 
@@ -39,18 +41,18 @@ export function NumberSliderInput({
   locale = "ro-RO",
   presets = [],
   hint,
+  showBounds = false,
+  invalidMessage,
   className,
 }: NumberSliderInputProps) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
 
-  const fmt = (n: number) =>
-    formatNumber(n, locale, { maximumFractionDigits: 20 });
+  const fmt = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 20 });
 
   const decimal =
-    new Intl.NumberFormat(locale)
-      .formatToParts(1.1)
-      .find((p) => p.type === "decimal")?.value ?? ".";
+    new Intl.NumberFormat(locale).formatToParts(1.1).find((p) => p.type === "decimal")?.value ??
+    ".";
 
   function change(n: number) {
     if (!Number.isFinite(n)) return;
@@ -61,14 +63,13 @@ export function NumberSliderInput({
     onChange(Number((min + ticks * step).toPrecision(15)));
   }
 
+  const parsed = draft === null ? null : parseNumber(draft, locale);
+  const invalid = Boolean(draft?.trim()) && parsed === null;
+  const hintId = hint ? id + "-hint" : undefined;
+  const errorId = invalid && invalidMessage ? id + "-error" : undefined;
+  const describe = (n: number) => [prefix, fmt(n), suffix].filter(Boolean).join(" ");
   function commit() {
-    if (draft?.trim()) {
-      const normalized = draft
-        .trim()
-        .replace(new RegExp(`[^0-9\\-${decimal === "." ? "\\." : decimal}]`, "g"), "")
-        .replace(decimal, ".");
-      if (normalized) change(Number(normalized));
-    }
+    if (parsed !== null && parsed !== value) change(parsed);
     setDraft(null);
   }
 
@@ -80,7 +81,11 @@ export function NumberSliderInput({
         <label htmlFor={id} className="pui-field-label">
           {label}
         </label>
-        {hint ? <span className="pui-field-hint">{hint}</span> : null}
+        {hint ? (
+          <span id={hintId} className="pui-field-hint">
+            {hint}
+          </span>
+        ) : null}
       </div>
 
       <div className="pui-input-box">
@@ -88,14 +93,20 @@ export function NumberSliderInput({
         <input
           id={id}
           inputMode="decimal"
+          aria-invalid={invalid || undefined}
+          aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
           value={draft ?? fmt(value)}
           onFocus={(e) => {
-            setDraft(String(value).replace(".", decimal));
-            e.target.select();
+            const raw = String(value).replace(".", decimal);
+            e.currentTarget.value = raw;
+            setDraft(raw);
+            e.currentTarget.select();
           }}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => setDraft(e.currentTarget.value)}
           onBlur={commit}
           onKeyDown={(e) => {
+            if (("nativeEvent" in e ? (e.nativeEvent as globalThis.KeyboardEvent) : e).isComposing)
+              return;
             if (e.key === "Enter") {
               e.preventDefault();
               e.currentTarget.blur();
@@ -106,19 +117,31 @@ export function NumberSliderInput({
         {suffix ? <span className="pui-affix">{suffix}</span> : null}
       </div>
 
+      {errorId && (
+        <span id={errorId} role="status" className="pui-field-error">
+          {invalidMessage}
+        </span>
+      )}
       <div className="pui-range-wrap" style={{ "--pui-progress": `${ratio}%` } as CSSProperties}>
         <input
           aria-label={label + " slider"}
-          aria-valuetext={[prefix, fmt(value), suffix].filter(Boolean).join(" ")}
+          aria-valuetext={describe(value)}
+          aria-describedby={hintId}
           type="range"
           min={min}
           max={max}
           step={step}
           value={value}
-          onChange={(e) => change(e.target.valueAsNumber)}
+          onChange={(e) => change(e.currentTarget.valueAsNumber)}
         />
       </div>
 
+      {showBounds && (
+        <div className="pui-range-bounds" aria-hidden="true">
+          <span>{describe(min)}</span>
+          <span>{describe(max)}</span>
+        </div>
+      )}
       {presets.length > 0 ? (
         <div className="pui-chips" role="group" aria-label={label + " presets"}>
           {presets.map((n) => (
@@ -127,6 +150,7 @@ export function NumberSliderInput({
               key={n}
               className="pui-chip"
               aria-pressed={value === n}
+              aria-label={describe(n)}
               onClick={() => change(n)}
             >
               {fmt(n)}
@@ -163,12 +187,7 @@ export function SegmentedControl<T extends string>({
         const active = value === o.value;
         return (
           <label key={o.value} className="pui-segment" data-active={active ? "true" : "false"}>
-            <input
-              type="radio"
-              name={name}
-              checked={active}
-              onChange={() => onChange(o.value)}
-            />
+            <input type="radio" name={name} checked={active} onChange={() => onChange(o.value)} />
             {active ? (
               <motion.span
                 layoutId={"pui-seg-" + name}
@@ -209,7 +228,11 @@ export function Switch({
         <label htmlFor={id} className="pui-switch-label">
           {label}
         </label>
-        {description ? <span className="pui-switch-desc">{description}</span> : null}
+        {description ? (
+          <span id={id + "-description"} className="pui-switch-desc">
+            {description}
+          </span>
+        ) : null}
       </div>
       <button
         id={id}
@@ -217,6 +240,7 @@ export function Switch({
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-describedby={description ? id + "-description" : undefined}
         disabled={disabled}
         className="pui-switch"
         data-state={checked ? "checked" : "unchecked"}

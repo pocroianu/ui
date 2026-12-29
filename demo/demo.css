@@ -212,10 +212,25 @@
 @media (max-width: 920px) {
   .demo-hero-grid,
   .pg-specimen {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .demo-hero {
     padding: 2.25rem 0 2.5rem;
   }
+}
+
+.pg-band { scroll-margin-top: 65px; }
+@media (max-width: 920px) {
+  .pg-band { scroll-margin-top: 108px; }
+}
+@media (max-width: 480px) {
+  .pui-wrap { padding-inline: 1rem; }
+  .pg-preview { padding: 1rem; }
+  .pg-band { padding-block: 2rem; }
+  .pui-nav { font-size: .82rem; gap: .95rem; }
+  .pg-preview > .pui-separator { margin-block: 0; }
+}
+@media (max-width: 370px) {
+  .demo-brand span { position: absolute; clip-path: inset(50%); }
 }

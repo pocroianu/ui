@@ -1,9 +1,9 @@
 {
   "name": "@pocroianu/ui",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "license": "MIT",
-  "description": "Shared React + TypeScript UI component library with Motion physics and editorial fintech tokens for calculators and data tools",
+  "description": "Calculator components for React and Preact, design tokens and localized number utilities",
   "repository": "github:pocroianu/ui",
   "homepage": "https://pocroianu.net/ui/",
   "files": [
@@ -16,19 +16,30 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./preact": {
+      "types": "./dist/preact/index.d.ts",
+      "import": "./dist/preact/index.js"
+    },
+    "./format": {
+      "types": "./dist/utils/format.d.ts",
+      "import": "./dist/utils/format.js"
+    },
+    "./tokens.css": "./dist/tokens.css"
   },
   "dependencies": {
     "motion": "^12.40.0"
   },
   "peerDependencies": {
+    "preact": "^10.26.0",
     "react": ">=18",
     "react-dom": ">=18"
   },
   "scripts": {
     "test": "vitest run --environment jsdom",
+    "test:browser": "node --test tests/browser.mjs",
     "typecheck": "tsc --noEmit",
-    "build:lib": "tsc -p tsconfig.lib.json && node styles.mjs",
+    "build:lib": "tsc -p tsconfig.lib.json && node styles.mjs && node preact.mjs",
     "build:demo": "vite build demo --base /ui/",
     "dev": "vite demo",
     "prepare": "npm run build:lib"
@@ -39,11 +50,24 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "jsdom": "^31.3.0",
+    "playwright-core": "^1.59.1",
+    "preact": "^10.29.8",
     "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "preact": {
+      "optional": true
+    }
   }
 }

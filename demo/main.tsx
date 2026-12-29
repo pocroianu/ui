@@ -29,7 +29,7 @@ const SNIPPETS = {
     context="Includes 2.25% CAM"
   />
 </MetricStrip>`,
-  controls: `import { NumberSliderInput, SegmentedControl, Switch, Tabs, TabsList, TabsTrigger, TabsContent } from "@pocroianu/ui";
+  controls: `import { NumberSliderInput, Switch, ResultComparison } from "@pocroianu/ui";
 
 <NumberSliderInput
   label="Monthly gross"
@@ -39,6 +39,7 @@ const SNIPPETS = {
   max={30000}
   step={500}
   suffix="RON"
+  showBounds
   presets={[8000, 12000, 18000]}
 />
 
@@ -47,6 +48,14 @@ const SNIPPETS = {
   description="Adds 800 RON tax-advantaged allowance"
   checked={vouchers}
   onCheckedChange={setVouchers}
+/>
+
+<ResultComparison
+  label="Monthly net"
+  value={net}
+  baseline={baseline}
+  onBaselineChange={setBaseline}
+  options={{ style: "currency", currency: "RON" }}
 />`,
   breakdowns: `import { BreakdownBar, BreakdownList, BreakdownRow } from "@pocroianu/ui";
 
@@ -83,7 +92,8 @@ function Playground() {
   const [installCopied, setInstallCopied] = useState(false);
   const [demoGross, setDemoGross] = useState(12000);
   const [vouchers, setVouchers] = useState(true);
-  const [mode, setMode] = useState<"gross" | "net">("gross");
+  const [locale, setLocale] = useState<"ro-RO" | "en-US">("ro-RO");
+  const [baseline, setBaseline] = useState<number | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const voucherValue = vouchers ? 800 : 0;
@@ -151,15 +161,21 @@ function Playground() {
           <div className="demo-hero-copy">
             <h1>Calculator primitives, ready to ship.</h1>
             <p className="demo-hero-lead">
-              Shared React and TypeScript components with spring physics, tabular financial figures,
-              and token-driven light and dark themes.
+              React and Preact components for calculators. Try localized inputs, live financial
+              figures and light or dark themes.
             </p>
             <div className="demo-hero-actions">
               <UI.Button
                 variant="primary"
                 size="lg"
                 onClick={() =>
-                  document.getElementById("figures")?.scrollIntoView({ behavior: "smooth" })
+                  document
+                    .getElementById("figures")
+                    ?.scrollIntoView({
+                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "instant"
+                        : "smooth",
+                    })
                 }
               >
                 Browse components
@@ -202,9 +218,13 @@ function Playground() {
               </UI.MetricStrip>
               <div className="pg-row">
                 <UI.Badge tone="default">Standard regime</UI.Badge>
-                <UI.Badge tone="accent">Romania 2026</UI.Badge>
-                <UI.Badge tone="positive" variant="solid">Verified formula</UI.Badge>
-                <UI.Badge tone="warning" variant="outline">Indicative rate</UI.Badge>
+                <UI.Badge tone="accent">RON</UI.Badge>
+                <UI.Badge tone="positive" variant="solid">
+                  Illustrative example
+                </UI.Badge>
+                <UI.Badge tone="warning" variant="outline">
+                  Indicative rate
+                </UI.Badge>
               </div>
             </div>
             <UI.CodeBlock filename="Metrics.tsx" code={SNIPPETS.metrics} />
@@ -216,37 +236,39 @@ function Playground() {
         <div className="pui-wrap">
           <div className="pg-band-head">
             <h2>Controls and inputs</h2>
-            <p>Synced numeric sliders, spring-gliding segmented controls, switches, and keyboard tabs.</p>
+            <p>Pin the net estimate, then change the salary or meal vouchers to compare results.</p>
           </div>
           <div className="pg-specimen">
             <div className="pg-preview">
               <div className="pg-row">
                 <UI.SegmentedControl
-                  label="Calculation mode"
-                  value={mode}
-                  onChange={setMode}
+                  label="Number format"
+                  value={locale}
+                  onChange={setLocale}
                   options={[
-                    { label: "Gross to net", value: "gross" },
-                    { label: "Net to gross", value: "net" },
+                    { label: "Romanian", value: "ro-RO" },
+                    { label: "English", value: "en-US" },
                   ]}
                 />
               </div>
               <UI.NumberSliderInput
-                label={mode === "gross" ? "Monthly gross salary" : "Target monthly input"}
-                hint="Drag or type"
+                label="Monthly gross salary"
+                hint={locale === "ro-RO" ? "Try 12.500,00" : "Try 12,500.00"}
+                showBounds
+                invalidMessage="Enter a valid amount or press Escape to cancel."
                 value={demoGross}
                 onChange={setDemoGross}
                 min={4000}
                 max={30000}
                 step={500}
                 suffix="RON"
-                locale="ro-RO"
+                locale={locale}
                 presets={[8000, 12000, 18000, 24000]}
               />
               <UI.Separator />
               <UI.Switch
                 label="Include meal vouchers"
-                description="Adds 800 RON monthly meal allowance to the figures above"
+                description="Adds 800 RON to the monthly estimate"
                 checked={vouchers}
                 onCheckedChange={setVouchers}
               />
@@ -257,10 +279,24 @@ function Playground() {
                   <UI.TabsTrigger value="annual">Annual view</UI.TabsTrigger>
                 </UI.TabsList>
                 <UI.TabsContent value="monthly">
-                  Monthly net estimate: <strong className="pui-nums">{money(net)}</strong>
+                  <UI.ResultComparison
+                    label="Monthly net"
+                    value={net}
+                    baseline={baseline}
+                    onBaselineChange={setBaseline}
+                    locale={locale}
+                    options={{ style: "currency", currency: "RON" }}
+                  />
                 </UI.TabsContent>
                 <UI.TabsContent value="annual">
-                  Annual net estimate: <strong className="pui-nums">{money(net * 12)}</strong>
+                  <UI.ResultComparison
+                    label="Annual net"
+                    value={net * 12}
+                    baseline={baseline === null ? null : baseline * 12}
+                    onBaselineChange={(value) => setBaseline(value === null ? null : net)}
+                    locale={locale}
+                    options={{ style: "currency", currency: "RON" }}
+                  />
                 </UI.TabsContent>
               </UI.Tabs>
             </div>
@@ -310,7 +346,9 @@ function Playground() {
         <div className="pui-wrap">
           <div className="pg-band-head">
             <h2>Buttons, cards, and overlays</h2>
-            <p>Compound card slots, tactile button variants, tooltips, dialogs, and empty states.</p>
+            <p>
+              Compound card slots, tactile button variants, tooltips, dialogs, and empty states.
+            </p>
           </div>
           <div className="pg-specimen">
             <div className="pg-preview">

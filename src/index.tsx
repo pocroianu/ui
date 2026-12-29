@@ -8,3 +8,4 @@ export * from "./components/metrics.js";
 export * from "./components/controls.js";
 export * from "./components/breakdown.js";
 export * from "./components/overlays.js";
+export * from "./components/comparison.js";

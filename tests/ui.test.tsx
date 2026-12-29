@@ -113,13 +113,7 @@ it("handles an empty breakdown", () => {
 
 it("renders StatCard context, delta, and tone without nesting cards", () => {
   const { container } = render(
-    <UI.StatCard
-      label="Savings"
-      value="€42"
-      delta="+12%"
-      context="Monthly"
-      tone="positive"
-    />,
+    <UI.StatCard label="Savings" value="€42" delta="+12%" context="Monthly" tone="positive" />,
   );
   screen.getByText("Monthly");
   screen.getByText("+12%");
@@ -222,8 +216,60 @@ it("dismisses contextual help Tooltip on Escape", async () => {
 
 it("updates live amounts and their units synchronously", () => {
   const { rerender, container } = render(<UI.AnimatedNumber instant value={100} />);
-  rerender(<UI.AnimatedNumber instant value={250} format={n => n + " EUR"} />);
+  rerender(<UI.AnimatedNumber instant value={250} format={(n) => n + " EUR"} />);
   expect(container.textContent).toBe("250 EUR");
-  rerender(<UI.AnimatedNumber instant value={250} format={n => n + " RON"} />);
+  rerender(<UI.AnimatedNumber instant value={250} format={(n) => n + " RON"} />);
   expect(container.textContent).toBe("250 RON");
+});
+
+it("parses grouped amounts and alternate decimal keys without dropping punctuation", () => {
+  for (const locale of ["ro-RO", "en-US", "fr-FR", "hi-IN", "ar-EG"]) {
+    expect(UI.parseNumber(UI.formatNumber(-1234567.25, locale), locale)).toBe(-1234567.25);
+  }
+  expect(UI.parseNumber("12.5")).toBe(12.5);
+  expect(UI.parseNumber("1.234")).toBe(1234);
+  expect(UI.parseNumber("1,234", "en-US")).toBe(1234);
+  for (const text of ["", "12oops3", "1,2,3", "1.2.3", "-", "4e5", "1.23,45"]) {
+    expect(UI.parseNumber(text)).toBeNull();
+  }
+});
+
+it("associates hints and validation errors with the amount", async () => {
+  const change = vi.fn();
+  render(
+    <UI.NumberSliderInput
+      min={0}
+      max={100}
+      value={40}
+      label="Cost"
+      hint="Per month"
+      onChange={change}
+      invalidMessage="Check the amount"
+      showBounds
+    />,
+  );
+  const input = screen.getByRole<HTMLInputElement>("textbox");
+  await userEvent.type(input, "oops");
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  const ids = input.getAttribute("aria-describedby")!.split(" ");
+  expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual([
+    "Per month",
+    "Check the amount",
+  ]);
+  await userEvent.keyboard("{Escape}{Tab}");
+  expect(input.value).toBe("40");
+  expect(change).not.toHaveBeenCalled();
+});
+
+it("supports zero baselines, signed changes and clearing a comparison", async () => {
+  const change = vi.fn();
+  const props = { value: -20, label: "Balance", onBaselineChange: change, locale: "en-US" };
+  const view = render(<UI.ResultComparison {...props} baseline={0} />);
+  expect(screen.getByText("0")).toBeTruthy();
+  expect(screen.getAllByText("-20")).toHaveLength(2);
+  await userEvent.click(screen.getByText("Clear comparison"));
+  expect(change).toHaveBeenCalledWith(null);
+  view.rerender(<UI.ResultComparison {...props} baseline={null} />);
+  await userEvent.click(screen.getByText("Pin result"));
+  expect(change).toHaveBeenCalledWith(-20);
 });

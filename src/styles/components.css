@@ -95,6 +95,27 @@ body {
   gap: 0.75rem;
 }
 
+@media (max-width: 920px) {
+  .pui-header { background-color: var(--pui-bg); }
+  .pui-header-inner {
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    padding-block: .625rem;
+  }
+  .pui-nav {
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-x: auto;
+    gap: 1.125rem;
+    padding: .25rem;
+  }
+  .pui-nav a {
+    flex-shrink: 0;
+    padding-block: .25rem;
+  }
+}
+
 .pui-footer {
   border-top: 1px solid var(--pui-line);
   padding: 1.75rem 0;
@@ -464,6 +485,7 @@ body {
 }
 
 .pui-slider-head {
+  flex-wrap: wrap;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -495,6 +517,34 @@ body {
 .pui-input-box:focus-within {
   border-color: var(--pui-accent);
   background-color: var(--pui-paper);
+}
+
+.pui-input-box:has([aria-invalid="true"]) {
+  border-color: var(--pui-destructive);
+}
+
+.pui-field-error {
+  color: var(--pui-destructive);
+  font-size: 0.85rem;
+}
+
+.pui-range-bounds {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:0.25rem 1rem;
+  margin-top:-0.65rem;
+  color:var(--pui-muted);
+  font-size:0.8rem;
+}
+
+@media (pointer:coarse) {
+  .pui-slider-field .pui-chip { min-height:44px; min-width:44px }
+  .pui-slider-field .pui-range-wrap input[type="range"] { height:44px }
+}
+
+@media (forced-colors:active) {
+  .pui-slider-field .pui-range-wrap input[type="range"] { appearance:auto; background:none }
 }
 
 .pui-input-box input {
@@ -1142,4 +1192,40 @@ body {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.pui-comparison {
+  padding: 1rem;
+  color: var(--pui-ink);
+  background: var(--pui-tint);
+  border-radius: var(--pui-radius-md);
+  overflow-wrap: anywhere;
+}
+.pui-comparison-head, .pui-comparison dl {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.75rem;
+}
+.pui-comparison output {
+  display:block;
+  font-size:1.75rem;
+  line-height:1.3;
+  font-weight:650;
+  letter-spacing:-.035em;
+  color:var(--pui-accent);
+}
+.pui-comparison dl {
+  margin:.85rem 0 0;
+  padding-top:.7rem;
+  border-top:1px solid var(--pui-line-strong);
+}
+.pui-comparison dt {
+  color:var(--pui-ink-secondary);
+  font-size:.8rem;
+}
+.pui-comparison dd {
+  margin:0;
+  font-weight:600;
 }

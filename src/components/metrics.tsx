@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { useReducedMotion, useSpring } from "motion/react";
+import { type ReactNode } from "react";
+import { RollingValue } from "../lib/rolling.js";
 import { cn } from "../lib/cn.js";
 import { formatNumber } from "../utils/format.js";
 import type { Tone } from "./button.js";
@@ -18,20 +18,11 @@ export function AnimatedNumber({
   format = (n) => formatNumber(Math.round(n), "en-US"),
   className,
 }: AnimatedNumberProps) {
-  const reducedMotion = useReducedMotion();
   return (
     <span data-slot="animated-number" className={cn("pui-nums", className)}>
-      {instant || reducedMotion ? format(value) : <RollingValue value={value} format={format} />}
+      {instant ? format(value) : <RollingValue value={value} format={format} />}
     </span>
   );
-}
-
-function RollingValue({ value, format }: Required<Pick<AnimatedNumberProps, "value" | "format">>) {
-  const spring = useSpring(value, { stiffness: 260, damping: 30, mass: 0.7 });
-  const [display, setDisplay] = useState(value);
-  useEffect(() => spring.on("change", setDisplay), [spring]);
-  useEffect(() => { spring.set(value); }, [spring, value]);
-  return <>{format(display)}</>;
 }
 
 export interface StatCardProps {
