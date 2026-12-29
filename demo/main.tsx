@@ -17,14 +17,14 @@ const SNIPPETS = {
 <MetricStrip>
   <StatCard
     label="Net take-home"
-    value={<AnimatedNumber value={7020} format={formatRon} />}
+    value={<AnimatedNumber instant value={7020} format={formatRon} />}
     delta="58.5%"
     tone="positive"
     context="After CAS, CASS and tax"
   />
   <StatCard
     label="Total employer cost"
-    value={<AnimatedNumber value={12270} format={formatRon} />}
+    value={<AnimatedNumber instant value={12270} format={formatRon} />}
     tone="accent"
     context="Includes 2.25% CAM"
   />
@@ -188,14 +188,14 @@ function Playground() {
               <UI.MetricStrip>
                 <UI.StatCard
                   label="Net take-home"
-                  value={<UI.AnimatedNumber value={net} format={money} />}
+                  value={<UI.AnimatedNumber instant value={net} format={money} />}
                   delta={UI.formatPercent(net / employerCost, "ro-RO")}
                   tone="positive"
                   context={vouchers ? "Includes meal vouchers" : "Cash salary only"}
                 />
                 <UI.StatCard
                   label="Employer total cost"
-                  value={<UI.AnimatedNumber value={employerCost} format={money} />}
+                  value={<UI.AnimatedNumber instant value={employerCost} format={money} />}
                   tone="accent"
                   context="Includes 2.25% CAM"
                 />

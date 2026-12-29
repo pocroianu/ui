@@ -109,6 +109,7 @@ export function NumberSliderInput({
       <div className="pui-range-wrap" style={{ "--pui-progress": `${ratio}%` } as CSSProperties}>
         <input
           aria-label={label + " slider"}
+          aria-valuetext={[prefix, fmt(value), suffix].filter(Boolean).join(" ")}
           type="range"
           min={min}
           max={max}

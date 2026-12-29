@@ -51,6 +51,7 @@ it("synchronizes range, presets, and localized edits", async () => {
   expect(field.value).toBe("1.000");
   fireEvent.change(slider, { target: { value: "1250" } });
   expect(field.value).toBe("1.250");
+  expect(slider.getAttribute("aria-valuetext")).toBe("1.250");
   await userEvent.click(screen.getByText("500"));
   expect(slider.value).toBe("500");
   await userEvent.clear(field);
@@ -217,4 +218,12 @@ it("dismisses contextual help Tooltip on Escape", async () => {
   screen.getByRole("tooltip");
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+});
+
+it("updates live amounts and their units synchronously", () => {
+  const { rerender, container } = render(<UI.AnimatedNumber instant value={100} />);
+  rerender(<UI.AnimatedNumber instant value={250} format={n => n + " EUR"} />);
+  expect(container.textContent).toBe("250 EUR");
+  rerender(<UI.AnimatedNumber instant value={250} format={n => n + " RON"} />);
+  expect(container.textContent).toBe("250 RON");
 });

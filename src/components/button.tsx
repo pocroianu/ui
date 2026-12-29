@@ -1,5 +1,4 @@
 import { type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
-import { motion, type HTMLMotionProps } from "motion/react";
 import { cn } from "../lib/cn.js";
 
 export type Tone = "default" | "positive" | "warning" | "accent" | "destructive";
@@ -20,16 +19,14 @@ export function Button({
   ...props
 }: ButtonProps) {
   return (
-    <motion.button
+    <button
       data-slot="button"
       data-variant={variant}
       data-size={size}
       type={type}
       disabled={disabled}
-      whileTap={disabled ? undefined : { scale: 0.975 }}
-      transition={{ type: "spring", stiffness: 600, damping: 35 }}
       className={cn("pui-btn", `pui-btn-${variant}`, `pui-btn-${size}`, className)}
-      {...(props as HTMLMotionProps<"button">)}
+      {...props}
     />
   );
 }

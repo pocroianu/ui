@@ -184,7 +184,7 @@ body {
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
-  transition: background-color 140ms var(--pui-ease),
+  transition: scale 160ms var(--pui-ease), background-color 140ms var(--pui-ease),
     border-color 140ms var(--pui-ease),
     color 140ms var(--pui-ease),
     box-shadow 140ms var(--pui-ease);
@@ -528,15 +528,16 @@ body {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
-  border-radius: var(--pui-radius-pill);
+  height: 32px;
+  margin: 0;
+  border: 0;
   background: linear-gradient(
     to right,
     var(--pui-accent) 0%,
     var(--pui-accent) var(--pui-progress, 0%),
     var(--pui-soft) var(--pui-progress, 0%),
     var(--pui-soft) 100%
-  );
+  ) center / 100% 6px no-repeat;
   cursor: pointer;
 }
 
@@ -552,9 +553,7 @@ body {
   transition: transform 120ms var(--pui-ease);
 }
 
-.pui-range-wrap input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
-}
+
 
 .pui-range-wrap input[type="range"]::-moz-range-thumb {
   width: 18px;
@@ -563,6 +562,21 @@ body {
   background-color: var(--pui-paper);
   border: 2px solid var(--pui-accent);
   box-shadow: var(--pui-shadow-sm);
+  transition: transform 120ms var(--pui-ease);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pui-range-wrap input:hover::-webkit-slider-thumb { transform: scale(1.1); }
+  .pui-range-wrap input:hover::-moz-range-thumb { transform: scale(1.1); }
+}
+
+.pui-range-wrap input:active::-webkit-slider-thumb { background-color: var(--pui-accent); }
+.pui-range-wrap input:active::-moz-range-thumb { background-color: var(--pui-accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pui-btn, .pui-chip, .pui-code-copy, .pui-dialog-close):enabled:active:not(:focus-visible) {
+    scale: 0.97;
+  }
 }
 
 .pui-chips {
@@ -582,7 +596,7 @@ body {
   padding: 0.28rem 0.65rem;
   border-radius: var(--pui-radius-pill);
   cursor: pointer;
-  transition: background-color 140ms var(--pui-ease),
+  transition: scale 160ms var(--pui-ease), background-color 140ms var(--pui-ease),
     border-color 140ms var(--pui-ease),
     color 140ms var(--pui-ease);
 }
@@ -1016,7 +1030,7 @@ body {
   background: transparent;
   color: var(--pui-muted);
   cursor: pointer;
-  transition: background-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
+  transition: scale 160ms var(--pui-ease), background-color 140ms var(--pui-ease), color 140ms var(--pui-ease);
 }
 
 .pui-dialog-close:hover {
@@ -1071,7 +1085,7 @@ body {
   padding: 0.24rem 0.6rem;
   border-radius: var(--pui-radius-xs);
   cursor: pointer;
-  transition: background-color 140ms var(--pui-ease), border-color 140ms var(--pui-ease);
+  transition: scale 160ms var(--pui-ease), background-color 140ms var(--pui-ease), border-color 140ms var(--pui-ease);
 }
 
 .pui-code-copy:hover {
