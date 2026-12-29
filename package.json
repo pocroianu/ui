@@ -1,9 +1,9 @@
 {
   "name": "@pocroianu/ui",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "license": "MIT",
-  "description": "Shared React + TypeScript UI component library for calculators and fintech web tools",
+  "description": "Shared React + TypeScript UI component library with Motion physics and editorial fintech tokens for calculators and data tools",
   "repository": "github:pocroianu/ui",
   "homepage": "https://pocroianu.github.io/ui/",
   "files": [
@@ -17,6 +17,9 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css"
+  },
+  "dependencies": {
+    "motion": "^12.40.0"
   },
   "peerDependencies": {
     "react": ">=18",

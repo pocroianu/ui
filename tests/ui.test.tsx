@@ -1,19 +1,22 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import * as UI from "../src/index.js";
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
 });
+
 it("formats locale, currency and ratios", () => {
   expect(UI.formatNumber(1234.5, "ro-RO")).toBe("1.234,5");
   expect(UI.formatCurrency(3, "EUR", "en-US")).toBe("€3.00");
   expect(UI.formatCurrency(54)).toContain("RON");
   expect(UI.formatPercent(0.125, "en-US")).toBe("12.5%");
 });
-it("restores a saved theme and persists system preference", async () => {
+
+it("restores a saved theme and persists theme selection via radiogroup", async () => {
   localStorage.setItem("pui-theme", "dark");
   const { container } = render(
     <UI.ThemeProvider>
@@ -21,12 +24,11 @@ it("restores a saved theme and persists system preference", async () => {
     </UI.ThemeProvider>,
   );
   expect(container.firstElementChild?.getAttribute("data-theme")).toBe("dark");
-  await userEvent.selectOptions(screen.getByRole("combobox"), "system");
+  await userEvent.click(screen.getByRole("radio", { name: "System" }));
   expect(localStorage.getItem("pui-theme")).toBe("system");
-  expect(container.firstElementChild?.getAttribute("data-theme")).toBe(
-    "system",
-  );
+  expect(container.firstElementChild?.getAttribute("data-theme")).toBe("system");
 });
+
 function Amount() {
   const [value, set] = useState(1000);
   return (
@@ -41,6 +43,7 @@ function Amount() {
     />
   );
 }
+
 it("synchronizes range, presets, and localized edits", async () => {
   render(<Amount />);
   const field = screen.getByRole<HTMLInputElement>("textbox");
@@ -55,6 +58,7 @@ it("synchronizes range, presets, and localized edits", async () => {
   expect(slider.value).toBe("10.5");
   expect(field.value).toBe("10,5");
 });
+
 it("clamps out-of-range edits and discards invalid text", async () => {
   render(<Amount />);
   const field = screen.getByRole<HTMLInputElement>("textbox");
@@ -65,7 +69,8 @@ it("clamps out-of-range edits and discards invalid text", async () => {
     expect(field.value).toBe("2.000");
   }
 });
-it("supports arrow navigation between native radios", async () => {
+
+it("supports arrow navigation between native radios in SegmentedControl", async () => {
   const change = vi.fn();
   render(
     <UI.SegmentedControl
@@ -82,7 +87,8 @@ it("supports arrow navigation between native radios", async () => {
   await userEvent.keyboard("{ArrowRight}");
   expect(change).toHaveBeenCalledWith("gross");
 });
-it("shows exact amounts and shares on keyboard inspection", async () => {
+
+it("shows exact amounts and shares on BreakdownBar keyboard inspection", async () => {
   render(
     <UI.BreakdownBar
       locale="en-US"
@@ -98,26 +104,117 @@ it("shows exact amounts and shares on keyboard inspection", async () => {
   await userEvent.keyboard("{Escape}");
   expect(button.getAttribute("aria-pressed")).toBe("false");
 });
+
 it("handles an empty breakdown", () => {
   render(<UI.BreakdownBar items={[{ label: "Net", value: 0 }]} />);
   screen.getByText("No positive amounts");
 });
-it("renders stat context and tone", () => {
-  render(
+
+it("renders StatCard context, delta, and tone without nesting cards", () => {
+  const { container } = render(
     <UI.StatCard
       label="Savings"
       value="€42"
+      delta="+12%"
       context="Monthly"
       tone="positive"
     />,
   );
   screen.getByText("Monthly");
+  screen.getByText("+12%");
   expect(screen.getByText("€42").dataset.puiTone).toBe("positive");
+  expect(container.querySelector('[data-slot="card"]')).toBeNull();
 });
-it("dismisses contextual help on Escape", async () => {
+
+it("supports shadcn-style compound Card slots and Button variants", () => {
+  const { container } = render(
+    <UI.Card>
+      <UI.CardHeader>
+        <UI.CardTitle>Summary</UI.CardTitle>
+        <UI.CardDescription>Net breakdown</UI.CardDescription>
+      </UI.CardHeader>
+      <UI.CardContent>
+        <UI.Button variant="primary" size="lg">
+          Apply
+        </UI.Button>
+      </UI.CardContent>
+    </UI.Card>,
+  );
+  screen.getByText("Summary");
+  screen.getByText("Net breakdown");
+  const btn = screen.getByRole("button", { name: "Apply" });
+  expect(btn.dataset.variant).toBe("primary");
+  expect(btn.dataset.size).toBe("lg");
+  expect(container.querySelector('[data-slot="card-header"]')).not.toBeNull();
+});
+
+it("toggles Switch with aria-checked", async () => {
+  function Demo() {
+    const [on, setOn] = useState(false);
+    return <UI.Switch label="Include meal vouchers" checked={on} onCheckedChange={setOn} />;
+  }
+  render(<Demo />);
+  const toggle = screen.getByRole("switch", { name: "Include meal vouchers" });
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
+  await userEvent.click(toggle);
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
+});
+
+it("supports keyboard navigation across Tabs", async () => {
+  render(
+    <UI.Tabs defaultValue="a">
+      <UI.TabsList label="Sections">
+        <UI.TabsTrigger value="a">Monthly</UI.TabsTrigger>
+        <UI.TabsTrigger value="b">Annual</UI.TabsTrigger>
+      </UI.TabsList>
+      <UI.TabsContent value="a">Monthly view</UI.TabsContent>
+      <UI.TabsContent value="b">Annual view</UI.TabsContent>
+    </UI.Tabs>,
+  );
+  screen.getByText("Monthly view");
+  await userEvent.tab();
+  await userEvent.keyboard("{ArrowRight}");
+  screen.getByText("Annual view");
+});
+
+it("opens and dismisses Dialog on Escape", async () => {
+  function Demo() {
+    const [open, setOpen] = useState(true);
+    return (
+      <UI.Dialog open={open} onOpenChange={setOpen} title="Export breakdown">
+        Ready to download.
+      </UI.Dialog>
+    );
+  }
+  render(<Demo />);
+  screen.getByRole("dialog");
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("swaps CodeBlock Copy button to Copied inline", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.assign(navigator, { clipboard: { writeText } });
+  render(<UI.CodeBlock code="npm install github:pocroianu/ui" language="bash" />);
+  await userEvent.click(screen.getByRole("button", { name: "Copy" }));
+  expect(writeText).toHaveBeenCalledWith("npm install github:pocroianu/ui");
+  screen.getByRole("button", { name: "Copied" });
+});
+
+it("renders AnimatedNumber formatted output", () => {
+  render(
+    <UI.AnimatedNumber
+      value={10000}
+      format={(n) => UI.formatCurrency(Math.round(n), "RON", "en-US", { maximumFractionDigits: 0 })}
+    />,
+  );
+  expect(screen.getByText(/10,000/)).toBeTruthy();
+});
+
+it("dismisses contextual help Tooltip on Escape", async () => {
   render(<UI.Tooltip>Annual amount</UI.Tooltip>);
   await userEvent.tab();
   screen.getByRole("tooltip");
   await userEvent.keyboard("{Escape}");
-  expect(screen.queryByRole("tooltip")).toBeNull();
+  await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
 });

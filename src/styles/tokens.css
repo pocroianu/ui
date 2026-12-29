@@ -1,71 +1,160 @@
+/* @pocroianu/ui design tokens — editorial fintech light & dark system */
 :root,
 [data-theme="light"],
 [data-theme="system"] {
   color-scheme: light;
-  --pui-bg: #f3f7f7;
+  --pui-bg: #f6f5f1;
+  --pui-bg-alt: #eeede7;
   --pui-paper: #ffffff;
-  --pui-ink: #122e35;
-  --pui-muted: #526971;
-  --pui-line: #dbe5e6;
-  --pui-soft: #edf3f3;
-  --pui-accent: #006e60;
-  --pui-tint: #e0f6ee;
-  --pui-positive: #137341;
-  --pui-warning: #925207;
+  --pui-paper-hover: #fbfaf7;
+  --pui-ink: #111619;
+  --pui-ink-secondary: #39444c;
+  --pui-muted: #5b6770;
+  --pui-line: #dedcd4;
+  --pui-line-strong: #c8c5ba;
+  --pui-soft: #edece6;
+  --pui-accent: #0b6a5d;
+  --pui-accent-hover: #085449;
+  --pui-tint: #e1f2ee;
   --pui-on-accent: #ffffff;
+  --pui-positive: #157347;
+  --pui-positive-soft: #e3f4eb;
+  --pui-warning: #a85408;
+  --pui-warning-soft: #fbf0e2;
+  --pui-destructive: #bd3535;
+  --pui-destructive-hover: #9e2929;
+  --pui-destructive-soft: #fceaea;
+  --pui-code-bg: #14191f;
+  --pui-code-ink: #e8eef3;
+  --pui-code-muted: #8f9da8;
+  --pui-code-line: #252f3a;
+  --pui-shadow-sm: 0 1px 2px rgba(17, 22, 25, 0.05);
+  --pui-shadow-md: 0 8px 24px rgba(17, 22, 25, 0.08), 0 2px 6px rgba(17, 22, 25, 0.04);
+  --pui-shadow-lg: 0 20px 48px rgba(17, 22, 25, 0.14), 0 4px 12px rgba(17, 22, 25, 0.06);
+  --pui-backdrop: rgba(17, 22, 25, 0.44);
+  --pui-focus: #0b6a5d;
+  --pui-series-0: #0b6a5d;
+  --pui-series-1: #3b63a8;
+  --pui-series-2: #c97a2b;
+  --pui-series-3: #8c4f8a;
+  --pui-series-4: #c24b5a;
 }
+
 [data-theme="dark"] {
   color-scheme: dark;
-  --pui-bg: #0c1822;
-  --pui-paper: #152733;
-  --pui-ink: #f1faf9;
-  --pui-muted: #b0c4cd;
-  --pui-line: #334955;
-  --pui-soft: #213844;
-  --pui-accent: #73e5ce;
-  --pui-tint: #183f41;
-  --pui-positive: #83e8af;
-  --pui-warning: #ffca77;
-  --pui-on-accent: #09211f;
+  --pui-bg: #0b0e11;
+  --pui-bg-alt: #10151b;
+  --pui-paper: #141a21;
+  --pui-paper-hover: #19212a;
+  --pui-ink: #eff3f6;
+  --pui-ink-secondary: #c5d0d9;
+  --pui-muted: #8f9eab;
+  --pui-line: #242e38;
+  --pui-line-strong: #354352;
+  --pui-soft: #1b232d;
+  --pui-accent: #55d6b8;
+  --pui-accent-hover: #6fe3c8;
+  --pui-tint: #133530;
+  --pui-on-accent: #071b18;
+  --pui-positive: #5fd69b;
+  --pui-positive-soft: #123325;
+  --pui-warning: #f0b15a;
+  --pui-warning-soft: #332510;
+  --pui-destructive: #f07575;
+  --pui-destructive-hover: #f58e8e;
+  --pui-destructive-soft: #36171a;
+  --pui-code-bg: #080b0e;
+  --pui-code-ink: #e8eef3;
+  --pui-code-muted: #7f8f9c;
+  --pui-code-line: #1d2630;
+  --pui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --pui-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --pui-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.58);
+  --pui-backdrop: rgba(4, 7, 10, 0.7);
+  --pui-focus: #55d6b8;
+  --pui-series-0: #4ad0b0;
+  --pui-series-1: #6b96e8;
+  --pui-series-2: #e6a04c;
+  --pui-series-3: #bd83be;
+  --pui-series-4: #e57382;
 }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]),
   [data-theme="system"] {
     color-scheme: dark;
-    --pui-bg: #0c1822;
-    --pui-paper: #152733;
-    --pui-ink: #f1faf9;
-    --pui-muted: #b0c4cd;
-    --pui-line: #334955;
-    --pui-soft: #213844;
-    --pui-accent: #73e5ce;
-    --pui-tint: #183f41;
-    --pui-positive: #83e8af;
-    --pui-warning: #ffca77;
-    --pui-on-accent: #09211f;
+    --pui-bg: #0b0e11;
+    --pui-bg-alt: #10151b;
+    --pui-paper: #141a21;
+    --pui-paper-hover: #19212a;
+    --pui-ink: #eff3f6;
+    --pui-ink-secondary: #c5d0d9;
+    --pui-muted: #8f9eab;
+    --pui-line: #242e38;
+    --pui-line-strong: #354352;
+    --pui-soft: #1b232d;
+    --pui-accent: #55d6b8;
+    --pui-accent-hover: #6fe3c8;
+    --pui-tint: #133530;
+    --pui-on-accent: #071b18;
+    --pui-positive: #5fd69b;
+    --pui-positive-soft: #123325;
+    --pui-warning: #f0b15a;
+    --pui-warning-soft: #332510;
+    --pui-destructive: #f07575;
+    --pui-destructive-hover: #f58e8e;
+    --pui-destructive-soft: #36171a;
+    --pui-code-bg: #080b0e;
+    --pui-code-ink: #e8eef3;
+    --pui-code-muted: #7f8f9c;
+    --pui-code-line: #1d2630;
+    --pui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --pui-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --pui-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.58);
+    --pui-backdrop: rgba(4, 7, 10, 0.7);
+    --pui-focus: #55d6b8;
+    --pui-series-0: #4ad0b0;
+    --pui-series-1: #6b96e8;
+    --pui-series-2: #e6a04c;
+    --pui-series-3: #bd83be;
+    --pui-series-4: #e57382;
   }
 }
+
 :root {
-  --pui-series-0: #0baa80;
-  --pui-series-1: #5774db;
-  --pui-series-2: #9a78dd;
-  --pui-series-3: #f3ac4f;
-  --pui-series-4: #ec7580;
-  --pui-radius: 18px;
-  --pui-font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --pui-font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --pui-font: "Plus Jakarta Sans", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --pui-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pui-radius-xs: 6px;
+  --pui-radius-sm: 8px;
+  --pui-radius-md: 12px;
+  --pui-radius: 14px;
+  --pui-radius-lg: 18px;
+  --pui-radius-pill: 999px;
+  --pui-max-w: 1120px;
+  --pui-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .pui-nums {
   font-variant-numeric: tabular-nums;
 }
+
 [data-pui-tone="positive"] {
   color: var(--pui-positive);
 }
+
 [data-pui-tone="accent"] {
   color: var(--pui-accent);
 }
+
 [data-pui-tone="warning"] {
   color: var(--pui-warning);
 }
+
+[data-pui-tone="destructive"] {
+  color: var(--pui-destructive);
+}
+
 [data-pui-tone="default"] {
   color: var(--pui-ink);
 }

@@ -1,15 +1,22 @@
 import {
   createContext,
-  useState,
-  useEffect,
   useContext,
+  useEffect,
+  useId,
+  useState,
   type ReactNode,
 } from "react";
+import { MotionConfig, motion } from "motion/react";
+
 export type Theme = "light" | "dark" | "system";
-const Context = createContext<{
+
+interface ThemeContextValue {
   theme: Theme;
   setTheme: (theme: Theme) => void;
-} | null>(null);
+}
+
+const ThemeContext = createContext<ThemeContextValue | null>(null);
+
 export function ThemeProvider({
   children,
   storageKey = "pui-theme",
@@ -19,46 +26,106 @@ export function ThemeProvider({
   storageKey?: string;
   defaultTheme?: Theme;
 }) {
-  const [theme, update] = useState<Theme>(defaultTheme);
+  const [theme, setThemeState] = useState<Theme>(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        return saved;
+      }
+    } catch {
+      // Storage unavailable
+    }
+    return defaultTheme;
+  });
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(storageKey);
-      update(
-        saved === "dark" || saved === "light" || saved === "system"
-          ? saved
-          : defaultTheme,
-      );
-    } catch {}
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        setThemeState(saved);
+      } else {
+        setThemeState(defaultTheme);
+      }
+    } catch {
+      // Storage unavailable
+    }
   }, [storageKey, defaultTheme]);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+  }, [theme]);
+
   function setTheme(next: Theme) {
-    update(next);
+    setThemeState(next);
     try {
       localStorage.setItem(storageKey, next);
-    } catch {}
+    } catch {
+      // Storage unavailable
+    }
   }
+
   return (
-    <Context.Provider value={{ theme, setTheme }}>
-      <div data-theme={theme}>{children}</div>
-    </Context.Provider>
+    <ThemeContext.Provider value={{ theme, setTheme }}>
+      <MotionConfig reducedMotion="user">
+        <div data-slot="theme-root" data-theme={theme} className="pui-root">
+          {children}
+        </div>
+      </MotionConfig>
+    </ThemeContext.Provider>
   );
 }
-export function useTheme() {
-  const ctx = useContext(Context);
-  if (!ctx) throw Error("Wrap this component in ThemeProvider");
+
+export function useTheme(): ThemeContextValue {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
+    throw new Error("Wrap this component in ThemeProvider");
+  }
   return ctx;
 }
-export function ThemeToggle() {
+
+const THEME_OPTIONS: readonly { value: Theme; label: string }[] = [
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+  { value: "system", label: "System" },
+];
+
+export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, setTheme } = useTheme();
+  const groupId = useId();
+
   return (
-    <select
-      className="pui-theme"
+    <div
+      data-slot="theme-toggle"
+      role="radiogroup"
       aria-label="Color theme"
-      value={theme}
-      onChange={(e) => setTheme(e.target.value as Theme)}
+      className={"pui-theme-toggle " + className}
     >
-      <option value="system">System</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
+      {THEME_OPTIONS.map((option) => {
+        const active = theme === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            className="pui-theme-option"
+            data-active={active ? "true" : "false"}
+            onClick={() => setTheme(option.value)}
+          >
+            {active ? (
+              <motion.span
+                layoutId={"pui-theme-pill-" + groupId}
+                className="pui-theme-pill"
+                transition={{ type: "spring", stiffness: 480, damping: 36 }}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="pui-theme-label">{option.label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
