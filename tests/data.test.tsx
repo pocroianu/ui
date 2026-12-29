@@ -384,3 +384,32 @@ describe("form fields", () => {
     expect(meter.querySelector<HTMLElement>(".pui-meter-mark")!.style.left).toBe("50%");
   });
 });
+
+describe("result panel", () => {
+  it("pairs its facts with labels and keeps the engraving share in range", () => {
+    const { container, rerender } = render(
+      <UI.ResultPanel
+        label="Net pay"
+        value="4.200 lei"
+        context="Per month"
+        action={<button>Print</button>}
+        share={0.6}
+        className="wide"
+      >
+        <UI.ResultFact label="Employer cost" value="7.150 lei" />
+      </UI.ResultPanel>,
+    );
+    const panel = container.querySelector<HTMLElement>("[data-slot=result-panel]")!;
+    const share = () => panel.style.getPropertyValue("--pui-share");
+    expect(panel.className).toBe("pui-result wide");
+    expect(panel.querySelector("strong")?.textContent).toBe("4.200 lei");
+    expect(texts(panel.querySelectorAll("dt,dd"))).toEqual(["Employer cost", "7.150 lei"]);
+    expect(screen.getByRole("button", { name: "Print" })).toBeTruthy();
+    expect(share()).toBe("0.6");
+    for (const [given, used] of [[4, "1"], [-1, "0"], [NaN, "0"]] as const) {
+      rerender(<UI.ResultPanel label="Net pay" value="0" share={given} />);
+      expect(share()).toBe(used);
+    }
+    expect(panel.querySelector("dl")).toBeNull();
+  });
+});

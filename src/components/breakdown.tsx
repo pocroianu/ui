@@ -103,7 +103,7 @@ export function BreakdownBar({
               className="pui-track-segment"
               animate={{
                 opacity: dimmed ? 0.28 : 1,
-                scaleY: active === i ? 1.18 : 1,
+                scaleY: active === i ? 1.12 : 1,
               }}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
               style={{

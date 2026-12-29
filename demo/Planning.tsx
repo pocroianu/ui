@@ -1,5 +1,6 @@
 import { useState } from "react";
 import * as UI from "../src/index.js";
+import { Band } from "./Band.js";
 
 const ron = { style: "currency", currency: "RON", maximumFractionDigits: 0 } as const;
 const money = (value: number) => UI.formatNumber(value, "ro-RO", ron);
@@ -88,39 +89,6 @@ const SNIPPETS = {
 <StepperField label="Dependents" value={count} onChange={setCount} max={20} />`,
 };
 
-function Band({
-  id,
-  title,
-  copy,
-  alt,
-  file,
-  code,
-  children,
-}: {
-  id: string;
-  title: string;
-  copy: string;
-  alt?: boolean;
-  file: string;
-  code: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className={"pg-band" + (alt ? " pg-band-alt" : "")}>
-      <div className="pui-wrap">
-        <div className="pg-band-head">
-          <h2>{title}</h2>
-          <p>{copy}</p>
-        </div>
-        <div className="pg-specimen">
-          <div className="pg-preview">{children}</div>
-          <UI.CodeBlock filename={file} code={code} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // Deposits arrive monthly. Interest compounds monthly at a twelfth of the annual rate.
 function project(monthly: number, rate: number, years: number) {
   let balance = 0;
@@ -168,7 +136,6 @@ export function Planning() {
     <>
       <Band
         id="charts"
-        alt
         title="Charts"
         copy="Hover, tap or use the arrow keys to read any year."
         file="Charts.tsx"
@@ -291,7 +258,6 @@ export function Planning() {
 
       <Band
         id="scenarios"
-        alt
         title="Scenario comparison"
         copy="Change the baseline and every difference follows."
         file="Scenarios.tsx"

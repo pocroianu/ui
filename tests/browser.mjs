@@ -115,9 +115,9 @@ for (const name of (process.env.BROWSERS || "chrome").split(",")) {
       await p.locator("#charts").getByText("Yearly growth", { exact: true }).click();
       await p.locator("#charts").getByRole("button", { name: "One year more" }).click();
       assert.equal(await chart.getAttribute("aria-valuemax"), "13");
-      await p.locator("#charts summary").click();
+      await p.locator("#charts .pui-plot-data summary").click();
       assert.equal(await p.locator("#charts tbody tr").count(), 13);
-      await p.locator("#charts summary").click();
+      await p.locator("#charts .pui-plot-data summary").click();
       const scenarios = p.locator("#scenarios");
       await scenarios.getByRole("combobox").selectOption("With a raise");
       assert.match(await scenarios.locator("tbody tr").first().innerText(), /-878/);

@@ -25,6 +25,12 @@ import {
 } from "@pocroianu/ui";
 ```
 
+The type is Archivo with its width axis. Load it in your page, or the stylesheet falls back to the system sans:
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" />
+```
+
 ## Preact and standalone utilities
 
 Install Preact 10.26 or later in the 10.x series for the Preact entry point. The main entry point uses React and React DOM 18 or later. Both use the same stylesheet. Preact renders final values immediately and keeps React and Motion out of the browser bundle.
@@ -90,6 +96,16 @@ setMeter(document.querySelector(".pui-meter"), 41.5);
 
 NumberSliderInput accepts showBounds and invalidMessage. The parser favors valid grouping for the selected locale. In Romanian, 1.234 means 1234 and 12.5 means 12.5. Malformed input returns null. Enter or blur commits a valid value. Escape restores the previous amount.
 
+## The main result
+
+```tsx
+<ResultPanel label="Net pay" value={formatCurrency(4200)} context="Per month" share={4200 / 7000}>
+  <ResultFact label="Employer cost" value={formatCurrency(7150)} />
+</ResultPanel>
+```
+
+`ResultPanel` is the one dark surface on a page and holds its main answer. The engraving behind it turns with `share`, from 0 to 1. It is decorative, so state the share in text if readers need it. It prints as plain dark text on white. In plain HTML, use `.pui-result` and set `--pui-share`.
+
 ## Charts, tables and forms
 
 ```tsx
@@ -116,7 +132,7 @@ NumberSliderInput accepts showBounds and invalidMessage. The parser favors valid
 
 - **Theme & Motion:** `ThemeProvider` (wraps `MotionConfig reducedMotion="user"`), `useTheme`, `ThemeToggle`
 - **Layout & Surfaces:** `AppShell`, `Header`, `Footer`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`), `Separator`, `EmptyState`
-- **Financial Figures:** `ResultComparison`, `ScenarioComparison`, `AnimatedNumber`, `StatCard`, `MetricStrip`
+- **Financial Figures:** `ResultPanel`, `ResultFact`, `ResultComparison`, `ScenarioComparison`, `AnimatedNumber`, `StatCard`, `MetricStrip`
 - **Controls & Inputs:** `NumberSliderInput`, `SegmentedControl`, `Switch`, `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`)
 - **Form Fields:** `Field`, `TextField`, `SelectField`, `StepperField`, `CheckboxField`
 - **Charts & Tables:** `LineChart`, `BarChart`, `Meter`, `DataTable`

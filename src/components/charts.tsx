@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { DataTable } from "./table.js";
 import { EmptyState } from "./layout.js";
 import { cn } from "../lib/cn.js";
@@ -79,7 +79,7 @@ function Plot({
   format,
   formatTick,
   locale = "ro-RO",
-  height = 260,
+  height = 300,
   reference,
   categoryLabel = "Period",
   tableLabel = "View data",
@@ -301,6 +301,8 @@ function Plot({
 /** Change over time. Use at most five series. */
 export function LineChart({ series, zero = true, spanGaps = false, ...props }: LineChartProps) {
   const values = series.flatMap((s) => s.values.filter(finite));
+  // Colons from useId are not safe inside url().
+  const gradient = "pui-" + useId().replace(/\W/g, "") + "-";
   return (
     <Plot
       {...props}
@@ -319,9 +321,15 @@ export function LineChart({ series, zero = true, spanGaps = false, ...props }: L
         }));
         return (
           <>
-            {drawn.map(({ s, color, points }) =>
+            {drawn.map(({ s, color, points }, i) =>
               s.area ? (
-                <path key={s.label} className="pui-area" d={areaPath(points, y(0))} fill={color} />
+                <g key={s.label}>
+                  <linearGradient id={gradient + i} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={color} stopOpacity="0.28" />
+                    <stop offset="1" stopColor={color} stopOpacity="0.02" />
+                  </linearGradient>
+                  <path d={areaPath(points, y(0))} fill={`url(#${gradient + i})`} />
+                </g>
               ) : null,
             )}
             {drawn.map(({ s, color, points }) => {
@@ -339,14 +347,17 @@ export function LineChart({ series, zero = true, spanGaps = false, ...props }: L
                     const alone = !points[n - 1] && !points[n + 1];
                     const custom = s.pointColor?.(n);
                     return p && (n === active || n === last || alone || custom) ? (
-                      <circle
-                        key={n}
-                        className="pui-dot"
-                        cx={p.x}
-                        cy={p.y}
-                        r={n === active ? 5 : 4}
-                        fill={custom ?? color}
-                      />
+                      <g key={n} fill={custom ?? color}>
+                        {n === active ? (
+                          <circle className="pui-halo" cx={p.x} cy={p.y} r={12} />
+                        ) : null}
+                        <circle
+                          className="pui-dot"
+                          cx={p.x}
+                          cy={p.y}
+                          r={n === active ? 6 : custom ? 4 : 5}
+                        />
+                      </g>
                     ) : null;
                   })}
                 </g>
@@ -374,7 +385,7 @@ export function BarChart({ series, stacked = false, ...props }: BarChartProps) {
     <Plot {...props} series={series} bands extent={[0, ...totals]}>
       {({ x, y, band }) => {
         const lanes = stacked ? 1 : series.length;
-        const thickness = Math.max(1, Math.min(24, (band * 0.72 - 2 * (lanes - 1)) / lanes));
+        const thickness = Math.max(1, Math.min(40, (band * 0.72 - 2 * (lanes - 1)) / lanes));
         const group = lanes * thickness + (lanes - 1) * 2;
         return props.labels.map((_, i) => {
           const parts = series.map((s) => (finite(s.values[i]) ? s.values[i] : 0));
@@ -404,7 +415,7 @@ export function BarChart({ series, stacked = false, ...props }: BarChartProps) {
                       base,
                       end,
                       thickness,
-                      outer ? 4 : 0,
+                      outer ? 6 : 0,
                     )}
                     fill={seriesColor(series[n], n)}
                   />

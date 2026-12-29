@@ -15,3 +15,4 @@ export * from "./components/charts.js";
 export * from "./components/table.js";
 export * from "./components/fields.js";
 export * from "./components/meter.js";
+export * from "./components/result.js";

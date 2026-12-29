@@ -5,6 +5,7 @@ import "../src/styles/tokens.css";
 import "../src/styles/components.css";
 import "./demo.css";
 import { StageHero } from "./StageHero.js";
+import { Band } from "./Band.js";
 import { Planning } from "./Planning.js";
 
 const money = (value: number) =>
@@ -13,7 +14,14 @@ const money = (value: number) =>
   });
 
 const SNIPPETS = {
-  metrics: `import { AnimatedNumber, MetricStrip, StatCard, Badge } from "@pocroianu/ui";
+  metrics: `import { AnimatedNumber, MetricStrip, ResultPanel, StatCard } from "@pocroianu/ui";
+
+<ResultPanel
+  label="Annual net"
+  value={formatRon(net * 12)}
+  context="Includes meal vouchers"
+  share={net / employerCost}
+/>
 
 <MetricStrip>
   <StatCard
@@ -162,34 +170,35 @@ function Playground() {
       }
     >
       <section id="top" className="demo-hero">
-        <div className="pui-wrap demo-hero-grid">
+        <div className="pui-wrap">
           <div className="demo-hero-copy">
-            <h1>Calculator primitives, ready to ship.</h1>
-            <p className="demo-hero-lead">
-              React and Preact components for calculators. Try localized inputs, live financial
-              figures and light or dark themes.
-            </p>
-            <div className="demo-hero-actions">
-              <UI.Button
-                variant="primary"
-                size="lg"
-                onClick={() =>
-                  document
-                    .getElementById("figures")
-                    ?.scrollIntoView({
-                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                        ? "instant"
-                        : "smooth",
-                    })
-                }
-              >
-                Browse components
-              </UI.Button>
-              <div className="demo-install-pill">
-                <span>npm install github:pocroianu/ui</span>
-                <UI.Button variant="secondary" size="sm" onClick={copyInstall}>
-                  {installCopied ? "Copied" : "Copy"}
+            <h1>Every figure, clear at a glance.</h1>
+            <div>
+              <p className="demo-hero-lead">
+                Components for calculators and financial tools, in React, Preact or plain HTML.
+              </p>
+              <div className="demo-hero-actions">
+                <UI.Button
+                  variant="primary"
+                  size="lg"
+                  onClick={() =>
+                    document
+                      .getElementById("figures")
+                      ?.scrollIntoView({
+                        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                          ? "instant"
+                          : "smooth",
+                      })
+                  }
+                >
+                  Browse components
                 </UI.Button>
+                <div className="demo-install-pill">
+                  <span>npm install github:pocroianu/ui</span>
+                  <UI.Button variant="secondary" size="sm" onClick={copyInstall}>
+                    {installCopied ? "Copied" : "Copy"}
+                  </UI.Button>
+                </div>
               </div>
             </div>
           </div>
@@ -198,195 +207,181 @@ function Playground() {
         </div>
       </section>
 
-      <section id="figures" className="pg-band">
-        <div className="pui-wrap">
-          <div className="pg-band-head">
-            <h2>Financial figures</h2>
-            <p>Spring-interpolated numbers, flat metric strips, and semantic badges.</p>
-          </div>
-          <div className="pg-specimen">
-            <div className="pg-preview">
-              <UI.MetricStrip>
-                <UI.StatCard
-                  label="Net take-home"
-                  value={<UI.AnimatedNumber instant value={net} format={money} />}
-                  delta={UI.formatPercent(net / employerCost, "ro-RO")}
-                  tone="positive"
-                  context={vouchers ? "Includes meal vouchers" : "Cash salary only"}
-                />
-                <UI.StatCard
-                  label="Employer total cost"
-                  value={<UI.AnimatedNumber instant value={employerCost} format={money} />}
-                  tone="accent"
-                  context="Includes 2.25% CAM"
-                />
-              </UI.MetricStrip>
-              <div className="pg-row">
-                <UI.Badge tone="default">Standard regime</UI.Badge>
-                <UI.Badge tone="accent">RON</UI.Badge>
-                <UI.Badge tone="positive" variant="solid">
-                  Illustrative example
-                </UI.Badge>
-                <UI.Badge tone="warning" variant="outline">
-                  Indicative rate
-                </UI.Badge>
-              </div>
-            </div>
-            <UI.CodeBlock filename="Metrics.tsx" code={SNIPPETS.metrics} />
-          </div>
+      <Band
+        id="figures"
+        title="Financial figures"
+        copy="One result leads the page. Supporting figures sit together in a strip."
+        file="Metrics.tsx"
+        code={SNIPPETS.metrics}
+      >
+        <UI.ResultPanel
+          label="Annual net"
+          value={money(net * 12)}
+          context={vouchers ? "Includes meal vouchers" : "Cash salary only"}
+          share={net / employerCost}
+        />
+        <UI.MetricStrip>
+          <UI.StatCard
+            label="Net take-home"
+            value={<UI.AnimatedNumber instant value={net} format={money} />}
+            delta={UI.formatPercent(net / employerCost, "ro-RO")}
+            tone="positive"
+            context={vouchers ? "Includes meal vouchers" : "Cash salary only"}
+          />
+          <UI.StatCard
+            label="Employer total cost"
+            value={<UI.AnimatedNumber instant value={employerCost} format={money} />}
+            tone="accent"
+            context="Includes 2.25% CAM"
+          />
+          <UI.StatCard label="Contributions" value={money(cas + cass)} context="CAS 25% and CASS 10%" />
+          <UI.StatCard label="Income tax" value={money(tax)} context="10% of the taxable amount" />
+        </UI.MetricStrip>
+        <div className="pg-row">
+          <UI.Badge tone="default">Standard regime</UI.Badge>
+          <UI.Badge tone="accent">RON</UI.Badge>
+          <UI.Badge tone="positive" variant="solid">
+            Illustrative example
+          </UI.Badge>
+          <UI.Badge tone="warning" variant="outline">
+            Indicative rate
+          </UI.Badge>
         </div>
-      </section>
+      </Band>
 
-      <section id="controls" className="pg-band pg-band-alt">
-        <div className="pui-wrap">
-          <div className="pg-band-head">
-            <h2>Controls and inputs</h2>
-            <p>Pin the net estimate, then change the salary or meal vouchers to compare results.</p>
-          </div>
-          <div className="pg-specimen">
-            <div className="pg-preview">
-              <div className="pg-row">
-                <UI.SegmentedControl
-                  label="Number format"
-                  value={locale}
-                  onChange={setLocale}
-                  options={[
-                    { label: "Romanian", value: "ro-RO" },
-                    { label: "English", value: "en-US" },
-                  ]}
-                />
-              </div>
-              <UI.NumberSliderInput
-                label="Monthly gross salary"
-                hint={locale === "ro-RO" ? "Try 12.500,00" : "Try 12,500.00"}
-                showBounds
-                invalidMessage="Enter a valid amount or press Escape to cancel."
-                value={demoGross}
-                onChange={setDemoGross}
-                min={4000}
-                max={30000}
-                step={500}
-                suffix="RON"
-                locale={locale}
-                presets={[8000, 12000, 18000, 24000]}
-              />
-              <UI.Separator />
-              <UI.Switch
-                label="Include meal vouchers"
-                description="Adds 800 RON to the monthly estimate"
-                checked={vouchers}
-                onCheckedChange={setVouchers}
-              />
-              <UI.Separator />
-              <UI.Tabs defaultValue="monthly">
-                <UI.TabsList label="Summary period">
-                  <UI.TabsTrigger value="monthly">Monthly view</UI.TabsTrigger>
-                  <UI.TabsTrigger value="annual">Annual view</UI.TabsTrigger>
-                </UI.TabsList>
-                <UI.TabsContent value="monthly">
-                  <UI.ResultComparison
-                    label="Monthly net"
-                    value={net}
-                    baseline={baseline}
-                    onBaselineChange={setBaseline}
-                    locale={locale}
-                    options={{ style: "currency", currency: "RON" }}
-                  />
-                </UI.TabsContent>
-                <UI.TabsContent value="annual">
-                  <UI.ResultComparison
-                    label="Annual net"
-                    value={net * 12}
-                    baseline={baseline === null ? null : baseline * 12}
-                    onBaselineChange={(value) => setBaseline(value === null ? null : net)}
-                    locale={locale}
-                    options={{ style: "currency", currency: "RON" }}
-                  />
-                </UI.TabsContent>
-              </UI.Tabs>
-            </div>
-            <UI.CodeBlock filename="Controls.tsx" code={SNIPPETS.controls} />
-          </div>
+      <Band
+        id="controls"
+        title="Controls and inputs"
+        copy="Pin the net estimate, then change the salary or meal vouchers to compare results."
+        file="Controls.tsx"
+        code={SNIPPETS.controls}
+      >
+        <div className="pg-row">
+          <UI.SegmentedControl
+            label="Number format"
+            value={locale}
+            onChange={setLocale}
+            options={[
+              { label: "Romanian", value: "ro-RO" },
+              { label: "English", value: "en-US" },
+            ]}
+          />
         </div>
-      </section>
+        <UI.NumberSliderInput
+          label="Monthly gross salary"
+          hint={locale === "ro-RO" ? "Try 12.500,00" : "Try 12,500.00"}
+          showBounds
+          invalidMessage="Enter a valid amount or press Escape to cancel."
+          value={demoGross}
+          onChange={setDemoGross}
+          min={4000}
+          max={30000}
+          step={500}
+          suffix="RON"
+          locale={locale}
+          presets={[8000, 12000, 18000, 24000]}
+        />
+        <UI.Separator />
+        <UI.Switch
+          label="Include meal vouchers"
+          description="Adds 800 RON to the monthly estimate"
+          checked={vouchers}
+          onCheckedChange={setVouchers}
+        />
+        <UI.Separator />
+        <UI.Tabs defaultValue="monthly">
+          <UI.TabsList label="Summary period">
+            <UI.TabsTrigger value="monthly">Monthly view</UI.TabsTrigger>
+            <UI.TabsTrigger value="annual">Annual view</UI.TabsTrigger>
+          </UI.TabsList>
+          <UI.TabsContent value="monthly">
+            <UI.ResultComparison
+              label="Monthly net"
+              value={net}
+              baseline={baseline}
+              onBaselineChange={setBaseline}
+              locale={locale}
+              options={{ style: "currency", currency: "RON" }}
+            />
+          </UI.TabsContent>
+          <UI.TabsContent value="annual">
+            <UI.ResultComparison
+              label="Annual net"
+              value={net * 12}
+              baseline={baseline === null ? null : baseline * 12}
+              onBaselineChange={(value) => setBaseline(value === null ? null : net)}
+              locale={locale}
+              options={{ style: "currency", currency: "RON" }}
+            />
+          </UI.TabsContent>
+        </UI.Tabs>
+      </Band>
 
-      <section id="breakdowns" className="pg-band">
-        <div className="pui-wrap">
-          <div className="pg-band-head">
-            <h2>Breakdowns</h2>
-            <p>Hover or focus any slice to inspect exact values and shares.</p>
-          </div>
-          <div className="pg-specimen">
-            <div className="pg-preview">
-              <UI.BreakdownBar
-                label="Tax and net breakdown"
-                locale="ro-RO"
-                format={money}
-                items={[
-                  { label: "Net salary", value: net },
-                  { label: "CAS pension (25%)", value: cas },
-                  { label: "CASS health (10%)", value: cass },
-                  { label: "Income tax (10%)", value: tax },
-                ]}
-              />
-              <UI.Separator />
-              <UI.BreakdownList>
-                <UI.BreakdownRow label="Gross salary" value={money(demoGross)} />
-                <UI.BreakdownRow
-                  label="Social contributions"
-                  note="CAS 25% and CASS 10%"
-                  value={money(cas + cass)}
-                  emphasis="subtotal"
-                />
-                <UI.BreakdownRow label="Income tax" value={money(tax)} />
-                <UI.BreakdownRow label="Net take-home" value={money(net)} emphasis="total" />
-              </UI.BreakdownList>
-            </div>
-            <UI.CodeBlock filename="Breakdown.tsx" code={SNIPPETS.breakdowns} />
-          </div>
-        </div>
-      </section>
+      <Band
+        id="breakdowns"
+        title="Breakdowns"
+        copy="Hover or focus any slice to inspect exact values and shares."
+        file="Breakdown.tsx"
+        code={SNIPPETS.breakdowns}
+      >
+        <UI.BreakdownBar
+          label="Tax and net breakdown"
+          locale="ro-RO"
+          format={money}
+          items={[
+            { label: "Net salary", value: net },
+            { label: "CAS pension (25%)", value: cas },
+            { label: "CASS health (10%)", value: cass },
+            { label: "Income tax (10%)", value: tax },
+          ]}
+        />
+        <UI.Separator />
+        <UI.BreakdownList>
+          <UI.BreakdownRow label="Gross salary" value={money(demoGross)} />
+          <UI.BreakdownRow
+            label="Social contributions"
+            note="CAS 25% and CASS 10%"
+            value={money(cas + cass)}
+            emphasis="subtotal"
+          />
+          <UI.BreakdownRow label="Income tax" value={money(tax)} />
+          <UI.BreakdownRow label="Net take-home" value={money(net)} emphasis="total" />
+        </UI.BreakdownList>
+      </Band>
 
       <Planning />
 
-      <section id="overlays" className="pg-band pg-band-alt">
-        <div className="pui-wrap">
-          <div className="pg-band-head">
-            <h2>Buttons, cards, and overlays</h2>
-            <p>
-              Compound card slots, tactile button variants, tooltips, dialogs, and empty states.
-            </p>
-          </div>
-          <div className="pg-specimen">
-            <div className="pg-preview">
-              <div className="pg-row">
-                <UI.Button variant="primary" onClick={() => setDialogOpen(true)}>
-                  Open dialog
-                </UI.Button>
-                <UI.Button variant="secondary">Secondary</UI.Button>
-                <UI.Button variant="outline">Outline</UI.Button>
-                <UI.Button variant="ghost">Ghost</UI.Button>
-                <UI.Button variant="destructive">Reset</UI.Button>
-                <UI.Tooltip label="Explain tax rate">
-                  Standard Romanian employee deductions: 25% CAS, 10% CASS, 10% income tax.
-                </UI.Tooltip>
-              </div>
-              <UI.Separator />
-              <UI.EmptyState
-                title="No saved scenarios yet"
-                action={
-                  <UI.Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
-                    Save current scenario
-                  </UI.Button>
-                }
-              >
-                Compare multiple gross salaries side by side once saved in a session.
-              </UI.EmptyState>
-            </div>
-            <UI.CodeBlock filename="Overlays.tsx" code={SNIPPETS.overlays} />
-          </div>
+      <Band
+        id="overlays"
+        title="Buttons, cards, and overlays"
+        copy="Actions, explanations and the states in between."
+        file="Overlays.tsx"
+        code={SNIPPETS.overlays}
+      >
+        <div className="pg-row">
+          <UI.Button variant="primary" onClick={() => setDialogOpen(true)}>
+            Open dialog
+          </UI.Button>
+          <UI.Button variant="secondary">Secondary</UI.Button>
+          <UI.Button variant="outline">Outline</UI.Button>
+          <UI.Button variant="ghost">Ghost</UI.Button>
+          <UI.Button variant="destructive">Reset</UI.Button>
+          <UI.Tooltip label="Explain tax rate">
+            Standard Romanian employee deductions: 25% CAS, 10% CASS, 10% income tax.
+          </UI.Tooltip>
         </div>
-      </section>
+        <UI.Separator />
+        <UI.EmptyState
+          title="No saved scenarios yet"
+          action={
+            <UI.Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
+              Save current scenario
+            </UI.Button>
+          }
+        >
+          Compare multiple gross salaries side by side once saved in a session.
+        </UI.EmptyState>
+      </Band>
 
       <UI.Dialog
         open={dialogOpen}
