@@ -14,7 +14,7 @@
 
 Every skill saved under `.agents/skills/` is plain Markdown (no nested `package.json` files or demo binary assets) so it stays lightweight and generates zero Dependabot noise:
 
-- **`.agents/skills/pocroianu-ui/SKILL.md`** — Unified guide for adopting `@pocroianu/ui` in calculators and data tools.
+- [Install the library](../README.md#install) and [choose components](../README.md#components) for calculators and data tools.
 - **`.agents/skills/hallmark/SKILL.md`** — Anti-slop floor and component playground rules.
 - **`.agents/skills/taste-skill/SKILL.md`** — Art direction, copy clarity, and interaction craft.
 - **`.agents/skills/stageshow/SKILL.md`** — Interactive hero/product showcase choreography.
