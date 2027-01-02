@@ -1,13 +1,6 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useState,
-  type ReactNode,
-} from "react";
-import { MotionConfig, motion } from "motion/react";
-import { useIndicatorMotion } from "../lib/indicator.js";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { MotionConfig } from "motion/react";
+import { useGlide } from "../lib/indicator.js";
 
 export type Theme = "light" | "dark" | "system";
 
@@ -94,12 +87,11 @@ const THEME_OPTIONS: readonly { value: Theme; label: string }[] = [
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, setTheme } = useTheme();
-  const groupId = useId();
-  const indicator = useIndicatorMotion(theme);
+  const glide = useGlide();
 
   return (
     <div
-      {...indicator.handlers}
+      {...glide.handlers}
       data-slot="theme-toggle"
       role="radiogroup"
       aria-label="Color theme"
@@ -117,15 +109,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             data-active={active ? "true" : "false"}
             onClick={() => setTheme(option.value)}
           >
-            {active ? (
-              <motion.span
-                layoutId={`pui-theme-pill-${groupId}-${indicator.group}`}
-                layoutDependency={theme}
-                className="pui-theme-pill"
-                transition={indicator.transition()}
-                aria-hidden="true"
-              />
-            ) : null}
+            {active ? <span ref={glide.ref} className="pui-theme-pill" aria-hidden="true" /> : null}
             <span className="pui-theme-label">{option.label}</span>
           </button>
         );

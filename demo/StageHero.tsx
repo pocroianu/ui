@@ -10,6 +10,7 @@ const formatRon = (value: number) =>
 export function StageHero() {
   const [gross, setGross] = useState(12000);
   const [period, setPeriod] = useState<"month" | "year">("month");
+  const [pinned, setPinned] = useState<number | null>(null);
 
   const total = gross * (period === "year" ? 12 : 1);
   const cas = total * 0.25;
@@ -18,6 +19,10 @@ export function StageHero() {
   const net = total - cas - cass - tax;
   // Turn the engraving across the slider range.
   const turn = (gross - 4000) / 26000;
+  const baseContext =
+    period === "year"
+      ? "per year, after contributions and tax"
+      : "per month, after contributions and tax";
 
   return (
     <div className="stage">
@@ -25,7 +30,36 @@ export function StageHero() {
         className="stage-result"
         label="Net take-home"
         value={<UI.AnimatedNumber instant value={net} format={formatRon} />}
-        context={period === "year" ? "per year, after contributions and tax" : "per month, after contributions and tax"}
+        action={
+          <UI.Button
+            variant="outline"
+            size="sm"
+            aria-pressed={pinned !== null}
+            onClick={() => setPinned(pinned === null ? Math.round(net) : null)}
+          >
+            {pinned === null ? "Pin baseline" : "Clear pin"}
+          </UI.Button>
+        }
+        context={
+          pinned === null ? (
+            <span className="pui-result-change">{baseContext}</span>
+          ) : (
+            <UI.ResultChange
+              value={net}
+              baseline={pinned}
+              better="higher"
+              locale="ro-RO"
+              formatDelta={(d) =>
+                UI.formatCurrency(d, "RON", "ro-RO", {
+                  maximumFractionDigits: 0,
+                  signDisplay: "exceptZero",
+                })
+              }
+              against={`vs. pinned ${formatRon(pinned)}`}
+              neutral={`Same as pinned ${formatRon(pinned)}`}
+            />
+          )
+        }
         share={turn}
       >
         <UI.ResultFact label="Gross" value={formatRon(total)} />

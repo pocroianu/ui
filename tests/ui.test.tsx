@@ -273,3 +273,68 @@ it("supports zero baselines, signed changes and clearing a comparison", async ()
   await userEvent.click(screen.getByText("Pin result"));
   expect(change).toHaveBeenCalledWith(-20);
 });
+
+it("renders ResultChange with rounded deltas, tone, and zero-percent omission", () => {
+  const { rerender } = render(
+    <UI.ResultChange
+      value={5850.4}
+      baseline={5200.4}
+      better="higher"
+      locale="en-US"
+      against="vs. standard"
+      fade
+    />,
+  );
+  const receipt = screen.getByText(/vs\. standard/).closest('[data-slot="result-change"]')!;
+  expect(receipt.hasAttribute("data-fade")).toBe(true);
+  const delta = receipt.querySelector<HTMLElement>(".pui-result-delta")!;
+  expect(delta.textContent).toBe("+650 (+12.5%)");
+  expect(delta.dataset.puiTone).toBe("positive");
+
+  rerender(
+    <UI.ResultChange
+      value={100000}
+      baseline={99998}
+      better="lower"
+      locale="en-US"
+      against="vs. base"
+    />,
+  );
+  expect(screen.getByText("+2").dataset.puiTone).toBe("destructive");
+  expect(screen.queryByText(/0%/)).toBeNull();
+
+  rerender(
+    <UI.ResultChange
+      value={5850.2}
+      baseline={5850.4}
+      against="vs. base"
+      neutral="No change"
+    />,
+  );
+  screen.getByText("No change");
+});
+
+it("restores focus to the opener when Dialog closes on Escape", async () => {
+  function Demo() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open modal
+        </button>
+        <UI.Dialog open={open} onOpenChange={setOpen} title="Details">
+          Modal content.
+        </UI.Dialog>
+      </>
+    );
+  }
+  render(<Demo />);
+  const opener = screen.getByRole("button", { name: "Open modal" });
+  opener.focus();
+  await userEvent.click(opener);
+  const dialog = screen.getByRole("dialog");
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(document.activeElement).toBe(opener);
+});

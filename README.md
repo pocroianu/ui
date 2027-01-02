@@ -33,7 +33,7 @@ The type is Archivo with its width axis. Load it in your page, or the stylesheet
 
 ## Preact and standalone utilities
 
-Install Preact 10.26 or later in the 10.x series for the Preact entry point. The main entry point uses React and React DOM 18 or later. Both use the same stylesheet. Preact renders final values immediately and keeps React and Motion out of the browser bundle.
+Install Preact 10.26 or later in the 10.x series for the Preact entry point. The main entry point uses React and React DOM 18 or later. Both use the same stylesheet. Preact keeps React and Motion out of the browser bundle, renders numeric values immediately, and shares the Web Animations API pill glide with React and plain DOM.
 
 ```tsx
 import "@pocroianu/ui/styles.css";
@@ -87,9 +87,11 @@ setMeter(document.querySelector(".pui-meter"), 41.5);
 - `bindTheme(root, { storageKey })` drives `role="radio"` buttons with `data-mode="light"`, `"dark"` or `"system"`.
 - `bindTabs(tablist, onChange)` moves focus with the arrow keys and shows the panel named by `aria-controls`. `select(tabId)` updates it without notifying.
 - `bindSegments(group, onChange)` tracks native radio inputs in a `.pui-segments` group.
+- `bindSlider(root, options)` wires a `.pui-range` input, `--pui-progress`, `aria-valuetext`, optional formatted `.pui-input`, and `.pui-chip` presets.
 - `bindTooltip(trigger, tip)` shows help on hover and focus and hides it on Escape.
 - `bindBreakdown(chart).update({ total, items })` fills a `.pui-chart` breakdown. You supply the formatted text and segment weights.
 - `setMeter(meter, percent)` positions a `.pui-meter` fill.
+- `setResultChange(el, options)` writes a `.pui-result-change` delta receipt inside `.pui-result`.
 - `.pui-columns` lays out a strip of columns with gridlines.
 
 [EU Salaries](https://github.com/pocroianu/eu-salaries-gross-to-net) and [Wattmeter](https://github.com/pocroianu/wattmeter) use this entry with calculations written in Blood.
@@ -104,7 +106,7 @@ NumberSliderInput accepts showBounds and invalidMessage. The parser favors valid
 </ResultPanel>
 ```
 
-`ResultPanel` is the one dark surface on a page and holds its main answer. The engraving behind it turns with `share`, from 0 to 1. It is decorative, so state the share in text if readers need it. It prints as plain dark text on white. In plain HTML, use `.pui-result` and set `--pui-share`.
+`ResultPanel` is the one dark surface on a page and holds its main answer. The engraving behind it turns with `share`, from 0 to 1. It is decorative, so state the share in text if readers need it. It prints as plain dark text on white. In plain HTML, use `.pui-result` and set `--pui-share`. Pass `ResultChange` in `context` to show a persistent, non-shifting delta receipt against a previous or pinned baseline, and put a pin toggle in `action`.
 
 ## Charts, tables and forms
 
@@ -125,20 +127,21 @@ NumberSliderInput accepts showBounds and invalidMessage. The parser favors valid
 - Use at most five series. Their colors stay distinct in both themes for common color vision deficiencies. `BarChart` always starts at zero. `LineChart` does too unless `zero={false}`.
 - `ScenarioComparison` compares any number of scenarios with one baseline. Set `better` to color a change, `showPercent` to add the ratio, or `signed` when the values are already changes. `ResultComparison` accepts `better` and `showPercent` as well.
 - `DataTable` stacks each row in containers up to 480px wide. Use `layout="scroll"` to keep the grid with a fixed first column. Give a column `sort` to make it sortable, and a `label` when its header is not plain text.
+- `.pui-scroll-cue`, `.pui-scroll-cue-x` and `.pui-scroll-cue-y` add pure-CSS scroll-edge masks (using `animation-timeline: scroll()`) where overflow exists. `DataTable layout="scroll"`, `TabsList` and chart data tables include them automatically.
 - `TextField`, `SelectField`, `StepperField` and `CheckboxField` connect labels, hints and errors. `SelectField` returns the typed option value. Wrap other controls with `Field`.
 - Pass translated text for `tableLabel`, `categoryLabel`, `emptyLabel`, `metricLabel`, `baselineLabel`, `selectLabel`, `decreaseLabel` and `increaseLabel`.
 
 ## Motion
 
 - Results, the engraving and slider fills follow the input directly. Use `AnimatedNumber` with `instant` next to a slider.
-- Indicators glide after a pointer press. Keyboard changes and focus rings appear at once.
+- Indicators glide after a pointer press via the Web Animations API across React, Preact and plain DOM. Keyboard changes, focus rings and reduced motion appear at once.
 - Hover styles apply only to devices that hover. With reduced motion, the engraving stays still.
 
 ## Components
 
 - **Theme & Motion:** `ThemeProvider` (wraps `MotionConfig reducedMotion="user"`), `useTheme`, `ThemeToggle`
 - **Layout & Surfaces:** `AppShell`, `Header`, `Footer`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent`, `CardFooter`), `Separator`, `EmptyState`
-- **Financial Figures:** `ResultPanel`, `ResultFact`, `ResultComparison`, `ScenarioComparison`, `AnimatedNumber`, `StatCard`, `MetricStrip`
+- **Financial Figures:** `ResultPanel`, `ResultFact`, `ResultChange`, `ResultComparison`, `ScenarioComparison`, `AnimatedNumber`, `StatCard`, `MetricStrip`
 - **Controls & Inputs:** `NumberSliderInput`, `SegmentedControl`, `Switch`, `Tabs` (`TabsList`, `TabsTrigger`, `TabsContent`)
 - **Form Fields:** `Field`, `TextField`, `SelectField`, `StepperField`, `CheckboxField`
 - **Charts & Tables:** `LineChart`, `BarChart`, `Meter`, `DataTable`

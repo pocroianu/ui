@@ -2,10 +2,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   bindBreakdown,
   bindSegments,
+  bindSlider,
   bindTabs,
   bindTheme,
   bindTooltip,
   setMeter,
+  setResultChange,
 } from "../src/dom/index.js";
 
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!;
@@ -130,4 +132,69 @@ it("bounds meter values", () => {
     setMeter(meter, input);
     expect(meter.style.getPropertyValue("--pui-value")).toBe(value);
   }
+});
+
+it("wires range progress, formatted input, and preset chips via bindSlider", () => {
+  document.body.innerHTML = `<div class="pui-slider-field">
+    <div class="pui-input-box"><input type="text" /></div>
+    <div class="pui-range-wrap"><input type="range" min="100" max="500" step="50" value="200" /></div>
+    <div class="pui-chips">
+      <button type="button" class="pui-chip" data-value="150">150</button>
+      <button type="button" class="pui-chip" data-value="400">400</button>
+    </div>
+  </div>`;
+  const changed = vi.fn();
+  const slider = bindSlider($(".pui-slider-field"), {
+    locale: "ro-RO",
+    suffix: "RON",
+    onChange: changed,
+  });
+  const range = $('input[type="range"]') as HTMLInputElement;
+  const field = $('input[type="text"]') as HTMLInputElement;
+  expect($(".pui-range-wrap").style.getPropertyValue("--pui-progress")).toBe("25%");
+  expect(range.getAttribute("aria-valuetext")).toBe("200 RON");
+  expect(field.value).toBe("200");
+
+  $('[data-value="400"]').click();
+  expect(changed).toHaveBeenCalledWith(400);
+  expect($(".pui-range-wrap").style.getPropertyValue("--pui-progress")).toBe("75%");
+  expect($('[data-value="400"]').getAttribute("aria-pressed")).toBe("true");
+
+  field.focus();
+  field.value = "abc";
+  field.dispatchEvent(new Event("input"));
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  field.blur();
+  expect(field.value).toBe("400");
+  expect(field.getAttribute("aria-invalid")).toBeNull();
+
+  slider.set(150);
+  expect(slider.value()).toBe(150);
+  expect($('[data-value="150"]').getAttribute("aria-pressed")).toBe("true");
+  slider.dispose();
+});
+
+it("formats change receipts for plain DOM result panels via setResultChange", () => {
+  const el = document.createElement("span");
+  setResultChange(el, {
+    value: 6500,
+    baseline: 5850,
+    against: "vs. standard",
+    better: "higher",
+    locale: "en-US",
+    fade: true,
+  });
+  expect(el.classList.contains("pui-result-change")).toBe(true);
+  expect(el.hasAttribute("data-fade")).toBe(true);
+  const delta = el.querySelector<HTMLElement>(".pui-result-delta")!;
+  expect(delta.textContent).toBe("+650 (+11.1%)");
+  expect(delta.dataset.puiTone).toBe("positive");
+
+  setResultChange(el, {
+    value: 5850.2,
+    baseline: 5850.4,
+    against: "vs. standard",
+    neutral: "Same as baseline",
+  });
+  expect(el.textContent).toBe("Same as baseline");
 });

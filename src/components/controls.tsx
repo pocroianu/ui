@@ -8,9 +8,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { motion } from "motion/react";
 import { cn } from "../lib/cn.js";
-import { useIndicatorMotion } from "../lib/indicator.js";
+import { useGlide } from "../lib/indicator.js";
 import { formatNumber, parseNumber } from "../utils/format.js";
 
 export type NumberSliderInputProps = {
@@ -177,10 +176,10 @@ export function SegmentedControl<T extends string>({
   className?: string;
 }) {
   const name = useId();
-  const indicator = useIndicatorMotion(value);
+  const glide = useGlide();
   return (
     <div
-      {...indicator.handlers}
+      {...glide.handlers}
       data-slot="segmented-control"
       role="radiogroup"
       aria-label={label}
@@ -191,15 +190,7 @@ export function SegmentedControl<T extends string>({
         return (
           <label key={o.value} className="pui-segment" data-active={active ? "true" : "false"}>
             <input type="radio" name={name} checked={active} onChange={() => onChange(o.value)} />
-            {active ? (
-              <motion.span
-                layoutId={`pui-seg-${name}-${indicator.group}`}
-                layoutDependency={value}
-                className="pui-segment-pill"
-                transition={indicator.transition()}
-                aria-hidden="true"
-              />
-            ) : null}
+            {active ? <span ref={glide.ref} className="pui-segment-pill" aria-hidden="true" /> : null}
             <span className="pui-segment-label">{o.label}</span>
           </label>
         );
@@ -226,10 +217,11 @@ export function Switch({
   className,
 }: SwitchProps) {
   const id = useId();
-  const indicator = useIndicatorMotion(checked);
+  const [instant, setInstant] = useState(false);
   return (
     <div
-      {...indicator.handlers}
+      onPointerDownCapture={() => setInstant(false)}
+      onKeyDownCapture={() => setInstant(true)}
       data-slot="switch-field"
       className={cn("pui-switch-row", className)}
     >
@@ -253,14 +245,10 @@ export function Switch({
         disabled={disabled}
         className="pui-switch"
         data-state={checked ? "checked" : "unchecked"}
+        data-pui-instant={instant ? "true" : undefined}
         onClick={() => onCheckedChange(!checked)}
       >
-        <motion.span
-          className="pui-switch-thumb"
-          animate={{ x: checked ? 18 : 0 }}
-          transition={indicator.transition()}
-          aria-hidden="true"
-        />
+        <span className="pui-switch-thumb" aria-hidden="true" />
       </button>
     </div>
   );
@@ -270,7 +258,7 @@ interface TabsContextValue {
   value: string;
   setValue: (next: string) => void;
   baseId: string;
-  indicator: ReturnType<typeof useIndicatorMotion>;
+  glide: ReturnType<typeof useGlide>;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -291,7 +279,7 @@ export function Tabs({
   const [internal, setInternal] = useState(defaultValue);
   const current = value ?? internal;
   const baseId = useId();
-  const indicator = useIndicatorMotion(current);
+  const glide = useGlide();
 
   function setValue(next: string) {
     if (value === undefined) setInternal(next);
@@ -299,7 +287,7 @@ export function Tabs({
   }
 
   return (
-    <TabsContext.Provider value={{ value: current, setValue, baseId, indicator }}>
+    <TabsContext.Provider value={{ value: current, setValue, baseId, glide }}>
       <div data-slot="tabs" className={cn("pui-tabs", className)}>
         {children}
       </div>
@@ -342,12 +330,12 @@ export function TabsList({
 
   return (
     <div
-      {...ctx?.indicator.handlers}
+      {...ctx?.glide.handlers}
       ref={ref}
       data-slot="tabs-list"
       role="tablist"
       aria-label={label}
-      className={cn("pui-tabs-list", className)}
+      className={cn("pui-tabs-list pui-scroll-cue-x", className)}
       onKeyDown={onKeyDown}
     >
       {children}
@@ -381,15 +369,7 @@ export function TabsTrigger({
       className={cn("pui-tab-trigger", className)}
       onClick={() => ctx.setValue(value)}
     >
-      {active ? (
-        <motion.span
-          layoutId={`pui-tab-indicator-${ctx.baseId}-${ctx.indicator.group}`}
-          layoutDependency={ctx.value}
-          className="pui-tab-indicator"
-          transition={ctx.indicator.transition()}
-          aria-hidden="true"
-        />
-      ) : null}
+      {active ? <span ref={ctx.glide.ref} className="pui-tab-indicator" aria-hidden="true" /> : null}
       <span className="pui-tab-label">{children}</span>
     </button>
   );

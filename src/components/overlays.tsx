@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../lib/cn.js";
 
@@ -107,76 +107,94 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const descId = useId();
+  const ref = useRef<HTMLDialogElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onOpenChange(false);
+    const dialog = ref.current;
+    if (!dialog) return;
+    previousFocus.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+      const focusable = dialog.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      (focusable ?? dialog).focus();
     }
+
+    function onCancel(e: Event) {
+      e.preventDefault();
+      onOpenChange(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && typeof dialog?.showModal !== "function") {
+        onOpenChange(false);
+      }
+    }
+    dialog.addEventListener("cancel", onCancel);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    return () => {
+      dialog.removeEventListener("cancel", onCancel);
+      window.removeEventListener("keydown", onKeyDown);
+      if (typeof dialog.close === "function" && dialog.open) dialog.close();
+      else dialog.removeAttribute("open");
+      const restore = previousFocus.current;
+      previousFocus.current = null;
+      if (restore && restore.isConnected) restore.focus();
+    };
   }, [open, onOpenChange]);
 
+  if (!open) return null;
+
   return (
-    <AnimatePresence>
-      {open ? (
-        <motion.div
-          data-slot="dialog-backdrop"
-          className="pui-dialog-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          // Free the page as soon as closing starts.
-          exit={{ opacity: 0, pointerEvents: "none" }}
-          transition={{ duration: 0.16 }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onOpenChange(false);
-          }}
-        >
-          <motion.div
-            data-slot="dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={description ? descId : undefined}
-            className={cn("pui-dialog", className)}
-            initial={{ opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.97, transition: { duration: 0.14 } }}
-            transition={{ type: "spring", stiffness: 460, damping: 36 }}
+    <dialog
+      ref={ref}
+      data-slot="dialog"
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
+      className={cn("pui-dialog", className)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onOpenChange(false);
+      }}
+    >
+      <div className="pui-dialog-surface">
+        <div className="pui-dialog-head">
+          <div>
+            <h3 id={titleId} className="pui-dialog-title">
+              {title}
+            </h3>
+            {description ? (
+              <p id={descId} className="pui-dialog-desc">
+                {description}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="pui-dialog-close"
+            aria-label="Close dialog"
+            onClick={() => onOpenChange(false)}
           >
-            <div className="pui-dialog-head">
-              <div>
-                <h3 id={titleId} className="pui-dialog-title">
-                  {title}
-                </h3>
-                {description ? (
-                  <p id={descId} className="pui-dialog-desc">
-                    {description}
-                  </p>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                className="pui-dialog-close"
-                aria-label="Close dialog"
-                onClick={() => onOpenChange(false)}
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 4l8 8M12 4l-8 8"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </div>
-            <div className="pui-dialog-body">{children}</div>
-            {footer ? <div className="pui-dialog-footer">{footer}</div> : null}
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div className="pui-dialog-body">{children}</div>
+        {footer ? <div className="pui-dialog-footer">{footer}</div> : null}
+      </div>
+    </dialog>
   );
 }
 

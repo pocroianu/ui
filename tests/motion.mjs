@@ -226,21 +226,28 @@ for (const name of (process.env.BROWSERS || "chrome").split(",")) {
         await page.getByRole("tooltip").waitFor({ state: "detached" });
       });
 
-      await run("dialog can be closed while it opens and frees the page", {}, async (page) => {
-        await page.getByRole("button", { name: "Open dialog" }).click();
-        await page.keyboard.press("Escape");
-        const blocked = await page.evaluate(
-          () =>
-            new Promise((done) =>
-              requestAnimationFrame(() =>
-                requestAnimationFrame(() =>
-                  done(Boolean(document.elementFromPoint(8, 400)?.closest(".pui-dialog-backdrop"))),
-                ),
-              ),
-            ),
+      await run("dialog can be closed while it opens and restores focus", {}, async (page) => {
+        const opener = page.getByRole("button", { name: "Open dialog" });
+        await opener.focus();
+        await opener.click();
+        const inside = await page.evaluate(() =>
+          Boolean(document.activeElement?.closest("dialog.pui-dialog")),
         );
-        assert.equal(blocked, false, "The closing backdrop still catches clicks");
+        assert.equal(inside, true, "Focus did not move into the dialog");
+        await page.keyboard.press("Escape");
         await page.getByRole("dialog").waitFor({ state: "detached" });
+        const restored = await opener.evaluate((el) => document.activeElement === el);
+        assert.equal(restored, true, "Focus did not return to the dialog trigger");
+      });
+
+      await run("result change receipt updates without shifting panel height", {}, async (page) => {
+        const panel = page.locator(".stage .pui-result");
+        const before = (await panel.boundingBox()).height;
+        await panel.getByRole("button", { name: "Pin baseline" }).click();
+        await page.locator(".stage .pui-chip").nth(2).click();
+        assert.match(await panel.locator(".pui-result-delta").innerText(), /^\+3\.510/);
+        const after = (await panel.boundingBox()).height;
+        assert.ok(Math.abs(after - before) < 1, "Panel height shifted by " + (after - before));
       });
 
       await run(

@@ -76,7 +76,7 @@ export function DataTable<T>({
       {...props}
     >
       <div
-        className="pui-table-view"
+        className={cn("pui-table-view", scrolls && "pui-scroll-cue-x")}
         {...(scrolls ? { role: "region", "aria-label": label, tabIndex: 0 } : {})}
       >
         <table role="table" className="pui-table">
@@ -98,6 +98,13 @@ export function DataTable<T>({
                       <button
                         type="button"
                         className="pui-sort"
+                        onFocus={(e) => {
+                          if (scrolls)
+                            e.currentTarget.scrollIntoView?.({
+                              block: "nearest",
+                              inline: "nearest",
+                            });
+                        }}
                         onClick={() =>
                           setSort({
                             key: c.key,

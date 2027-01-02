@@ -182,13 +182,25 @@ body {
   color: var(--pui-ink);
 }
 
+@property --pui-stretch {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 .pui-theme-pill {
   position: absolute;
   inset: 0;
-  border-radius: var(--pui-radius-pill);
+  --r: var(--pui-radius-pill);
+  border-radius: calc(var(--r) * var(--pui-stretch, 1)) / var(--r);
   background-color: var(--pui-paper);
   border: 0;
-  box-shadow: var(--pui-shadow-sm), 0 0 0 1px var(--pui-line);
+  box-shadow: var(--pui-shadow-sm),
+    0 0 0 calc(1px * min(1, var(--pui-stretch, 1))) var(--pui-line),
+    calc(1px * var(--pui-stretch, 1)) 0 var(--pui-line),
+    calc(-1px * var(--pui-stretch, 1)) 0 var(--pui-line),
+    0 1px var(--pui-line),
+    0 -1px var(--pui-line);
 }
 
 .pui-theme-label {
@@ -768,10 +780,16 @@ body {
 .pui-segment-pill {
   position: absolute;
   inset: 0;
-  border-radius: var(--pui-radius-sm);
+  --r: var(--pui-radius-sm);
+  border-radius: calc(var(--r) * var(--pui-stretch, 1)) / var(--r);
   background-color: var(--pui-paper);
   border: 0;
-  box-shadow: var(--pui-shadow-sm), 0 0 0 1px var(--pui-line);
+  box-shadow: var(--pui-shadow-sm),
+    0 0 0 calc(1px * min(1, var(--pui-stretch, 1))) var(--pui-line),
+    calc(1px * var(--pui-stretch, 1)) 0 var(--pui-line),
+    calc(-1px * var(--pui-stretch, 1)) 0 var(--pui-line),
+    0 1px var(--pui-line),
+    0 -1px var(--pui-line);
 }
 
 .pui-segment-label {
@@ -837,6 +855,15 @@ body {
   border-radius: 50%;
   background-color: #ffffff;
   box-shadow: 0 1px 3px rgba(4, 32, 24, 0.35);
+  transition: transform 200ms var(--pui-ease);
+}
+
+.pui-switch[data-state="checked"] .pui-switch-thumb {
+  transform: translateX(18px);
+}
+
+.pui-switch:is(:focus-visible, [data-pui-instant="true"]) .pui-switch-thumb {
+  transition: none;
 }
 
 /* Tabs */
@@ -852,6 +879,14 @@ body {
   gap: 1.5rem;
   border-bottom: 1px solid var(--pui-line);
   overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  margin-inline: -5px;
+  padding-inline: 5px;
+}
+
+.pui-tabs-list:has(:focus-visible) {
+  scroll-snap-type: x mandatory;
 }
 
 .pui-tab-trigger {
@@ -868,6 +903,17 @@ body {
   transition: color 140ms var(--pui-ease);
 }
 
+.pui-tabs-list .pui-tab-trigger:focus-visible {
+  scroll-snap-align: none center;
+  outline: 0;
+}
+
+.pui-tab-trigger:focus-visible .pui-tab-label {
+  outline: 2px solid var(--pui-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .pui-tab-trigger[data-state="active"] {
   color: var(--pui-ink);
 }
@@ -876,10 +922,10 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 3px;
   background-color: var(--pui-accent);
-  border-radius: 3px 3px 0 0;
+  border-radius: calc(3px * var(--pui-stretch, 1)) calc(3px * var(--pui-stretch, 1)) 0 0 / 3px 3px 0 0;
 }
 
 .pui-tab-label {
@@ -1121,25 +1167,35 @@ body {
   box-shadow: var(--pui-shadow-md);
 }
 
-/* Dialog */
-.pui-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 1.25rem;
-  background-color: var(--pui-backdrop);
-  backdrop-filter: blur(4px);
-}
-
+/* Dialog (native <dialog> with top-layer modal focus management) */
 .pui-dialog {
-  width: 100%;
+  width: min(calc(100% - 2.5rem), 480px);
   max-width: 480px;
+  margin: auto;
+  padding: 0;
+  color: var(--pui-ink);
   background-color: var(--pui-paper);
   border: 1px solid var(--pui-line);
   border-radius: var(--pui-radius-lg);
   box-shadow: var(--pui-shadow-lg);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 180ms var(--pui-ease), transform 220ms var(--pui-ease);
+}
+
+@starting-style {
+  .pui-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.pui-dialog::backdrop {
+  background-color: var(--pui-backdrop);
+  backdrop-filter: blur(4px);
+}
+
+.pui-dialog-surface {
   padding: 1.75rem;
 }
 
@@ -1698,6 +1754,10 @@ body {
 }
 
 /* Keep row names in view while the figures scroll. */
+[data-layout="scroll"] .pui-table-view {
+  --pui-sticky-col: 8.5rem;
+}
+
 [data-layout="scroll"] .pui-table :is(th, td) {
   white-space: nowrap;
 }
@@ -1706,7 +1766,103 @@ body {
   position: sticky;
   left: 0;
   z-index: 1;
+  width: var(--pui-sticky-col);
+  min-width: var(--pui-sticky-col);
+  max-width: var(--pui-sticky-col);
+  white-space: normal;
   background-color: var(--pui-table-bg, var(--pui-paper));
+}
+
+.pui-table-wrap .pui-table-view:focus-visible {
+  outline: 0;
+}
+
+.pui-table-wrap:has(> .pui-table-view:focus-visible) {
+  outline: 2px solid var(--pui-focus);
+  outline-offset: 2px;
+}
+
+/* Pure-CSS scroll-edge cue. Fades only the edges that hide more content. */
+@property --pui-cue-start { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --pui-cue-end { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --pui-cue-top { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --pui-cue-bottom { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --pui-sticky-col { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --pui-sticky-row { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+@keyframes pui-cue-start { from { --pui-cue-start: 0; } to { --pui-cue-start: 1; } }
+@keyframes pui-cue-end { from { --pui-cue-end: 1; } to { --pui-cue-end: 0; } }
+@keyframes pui-cue-top { from { --pui-cue-top: 0; } to { --pui-cue-top: 1; } }
+@keyframes pui-cue-bottom { from { --pui-cue-bottom: 1; } to { --pui-cue-bottom: 0; } }
+
+@supports (animation-timeline: scroll()) {
+  .pui-scroll-cue,
+  .pui-scroll-cue-x,
+  .pui-scroll-cue-y {
+    --pui-cue-size: 2rem;
+    --pui-cue-bar: 0px;
+    --pui-cue-pad: calc(var(--pui-cue-size) + 4px);
+    scroll-padding: calc(var(--pui-sticky-row) + var(--pui-cue-pad)) var(--pui-cue-pad)
+      var(--pui-cue-pad) calc(var(--pui-sticky-col) + var(--pui-cue-pad));
+    animation: pui-cue-start linear both, pui-cue-end linear both, pui-cue-top linear both,
+      pui-cue-bottom linear both;
+    animation-timeline: scroll(self inline), scroll(self inline), scroll(self block),
+      scroll(self block);
+    animation-range: 0px var(--pui-cue-size), calc(100% - var(--pui-cue-size)) 100%,
+      0px var(--pui-cue-size), calc(100% - var(--pui-cue-size)) 100%;
+    mask-image:
+      linear-gradient(#000 0 0),
+      var(--pui-cue-ring,)
+      linear-gradient(
+        to right,
+        #000 var(--pui-sticky-col),
+        rgb(0 0 0 / calc(1 - var(--pui-cue-start))) 0,
+        #000 calc(var(--pui-sticky-col) + var(--pui-cue-size)),
+        #000 calc(100% - var(--pui-cue-size)),
+        rgb(0 0 0 / calc(1 - var(--pui-cue-end)))
+      ),
+      linear-gradient(
+        to bottom,
+        #000 var(--pui-sticky-row),
+        rgb(0 0 0 / calc(1 - var(--pui-cue-top))) 0,
+        #000 calc(var(--pui-sticky-row) + var(--pui-cue-size)),
+        #000 calc(100% - var(--pui-cue-size)),
+        rgb(0 0 0 / calc(1 - var(--pui-cue-bottom)))
+      );
+    mask-composite: add, intersect, add;
+    mask-position: 0 100%;
+    mask-size: 100% var(--pui-cue-bar), auto, auto, auto, auto;
+    mask-repeat: no-repeat, repeat, repeat, repeat, repeat;
+  }
+
+  .pui-scroll-cue-x { animation-name: pui-cue-start, pui-cue-end, none, none; }
+  .pui-scroll-cue-y { animation-name: none, none, pui-cue-top, pui-cue-bottom; }
+
+  .pui-plot-data .pui-table-view.pui-scroll-cue-x {
+    animation-name: pui-cue-start, pui-cue-end, pui-cue-top, pui-cue-bottom;
+  }
+
+  :is(.pui-scroll-cue, .pui-scroll-cue-x, .pui-scroll-cue-y):focus-visible:not(.pui-table-view) {
+    --pui-cue-ring:
+      linear-gradient(to right, #000 2px, #0000 0 calc(100% - 2px), #000 0),
+      linear-gradient(to bottom, #000 2px, #0000 0 calc(100% - 2px), #000 0),;
+    mask-composite: add, add, add, intersect, add;
+    outline-offset: -2px;
+  }
+
+  .pui-tabs-list { scrollbar-width: none; }
+  .pui-table-view.pui-scroll-cue-x { --pui-cue-bar: 11px; scrollbar-width: thin; }
+
+  .pui-table-view:has(:focus-visible) {
+    --pui-cue-start: 0 !important;
+    --pui-cue-end: 0 !important;
+  }
+
+  @media (forced-colors: active) {
+    .pui-scroll-cue,
+    .pui-scroll-cue-x,
+    .pui-scroll-cue-y { mask-image: none; }
+  }
 }
 
 @container (max-width: 480px) {
@@ -1968,12 +2124,14 @@ body {
 .pui-plot-data .pui-table-view {
   max-height: 20rem;
   overflow-y: auto;
+  --pui-sticky-row: 3.125rem;
 }
 
 .pui-plot-data .pui-table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
+  height: var(--pui-sticky-row);
   background-color: var(--pui-table-bg, var(--pui-paper));
 }
 
@@ -2052,6 +2210,27 @@ body {
   gap: 1rem;
 }
 
+.pui-result-head .pui-btn-outline {
+  flex-shrink: 0;
+  background-color: color-mix(in srgb, var(--pui-result-ink) 6%, var(--pui-result-glow));
+  border-color: color-mix(in srgb, var(--pui-result-ink) 34%, transparent);
+  color: var(--pui-result-ink);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pui-result-head .pui-btn-outline:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--pui-result-ink) 14%, var(--pui-result-glow));
+    border-color: color-mix(in srgb, var(--pui-result-ink) 52%, transparent);
+  }
+}
+
+@media (pointer: coarse) {
+  .pui-result-head .pui-btn {
+    min-height: 44px;
+  }
+}
+
 .pui-result-label {
   color: var(--pui-result-muted);
   font-size: 0.95rem;
@@ -2073,6 +2252,42 @@ body {
 .pui-result-context {
   color: var(--pui-result-muted);
   font-size: 0.92rem;
+}
+
+.pui-result-change {
+  display: block;
+  min-height: 1lh;
+  text-wrap: pretty;
+}
+
+.pui-result-change[data-fade] {
+  transition: opacity 150ms var(--pui-ease);
+}
+
+@starting-style {
+  .pui-result-change[data-fade] {
+    opacity: 0;
+  }
+}
+
+.pui-result-delta {
+  color: var(--pui-result-ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pui-result-delta[data-pui-tone="positive"] {
+  color: var(--pui-result-positive);
+}
+
+.pui-result-delta[data-pui-tone="destructive"] {
+  color: var(--pui-result-destructive);
+}
+
+@container (max-width: 26rem) {
+  .pui-result-change {
+    min-height: 2lh;
+  }
 }
 
 .pui-result-facts {
@@ -2102,5 +2317,5 @@ body {
     box-shadow: none;
   }
   .pui-result::after { display: none; }
-  .pui-result :is(.pui-result-label, .pui-result-context, dt) { color: inherit; }
+  .pui-result :is(.pui-result-label, .pui-result-context, .pui-result-delta[data-pui-tone], dt) { color: inherit; }
 }
